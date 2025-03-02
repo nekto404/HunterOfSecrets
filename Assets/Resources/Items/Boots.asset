@@ -20,8 +20,8 @@ MonoBehaviour:
   - Trigger: 0
     TriggerValue: 1
     Effect: 0
-    EffectValue: 1
-    EffectValueAdditional: 30
-    EffectDescription: When you get one stack of wetness, you have a chance to get
-      rid of it instantly
+    EffectValue: 30
+    EffectValueAdditional: 2
+    EffectDescription: ' When you gain one stack of fatigue, you have a chance to
+      get rid of it instantly'
     OneTimeUse: 0

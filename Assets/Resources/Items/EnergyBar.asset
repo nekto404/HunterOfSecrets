@@ -18,9 +18,37 @@ MonoBehaviour:
   Sprite: {fileID: 1291928374065697054, guid: 677a2129422c9084491610f3ca571e5f, type: 3}
   Skills:
   - Trigger: 0
-    TriggerValue: 1
+    TriggerValue: 5
     Effect: 0
-    EffectValue: 0
-    EffectValueAdditional: 0
+    EffectValue: 100
+    EffectValueAdditional: 2
     EffectDescription: 
-    OneTimeUse: 0
+    OneTimeUse: 1
+  - Trigger: 0
+    TriggerValue: 5
+    Effect: 0
+    EffectValue: 100
+    EffectValueAdditional: 2
+    EffectDescription: 
+    OneTimeUse: 1
+  - Trigger: 0
+    TriggerValue: 5
+    Effect: 0
+    EffectValue: 100
+    EffectValueAdditional: 2
+    EffectDescription: 
+    OneTimeUse: 1
+  - Trigger: 0
+    TriggerValue: 5
+    Effect: 0
+    EffectValue: 100
+    EffectValueAdditional: 2
+    EffectDescription: 
+    OneTimeUse: 1
+  - Trigger: 0
+    TriggerValue: 5
+    Effect: 0
+    EffectValue: 100
+    EffectValueAdditional: 2
+    EffectDescription: 
+    OneTimeUse: 1

@@ -16,4 +16,11 @@ MonoBehaviour:
   Size: 2
   Price: 5
   Sprite: {fileID: 169232107572784864, guid: 2632f7da15db3d6418260a78626ee8ac, type: 3}
-  Skills: []
+  Skills:
+  - Trigger: 2
+    TriggerValue: 2
+    Effect: 1
+    EffectValue: 50
+    EffectValueAdditional: 0
+    EffectDescription: 
+    OneTimeUse: 0

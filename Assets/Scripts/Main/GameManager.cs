@@ -236,7 +236,10 @@ public class GameManager : MonoBehaviour
             float modifiedTravelTime = currentTile.travelTime;
             foreach (var skill in Player.Instance.GetTileEnterSkills())
             {
-                modifiedTravelTime = ActivateSkill(skill, currentTile, modifiedTravelTime);
+                if (skill.Effect == Effect.AddStackWithChance && skill.TriggerValue == pathStepIds[i])
+                {
+                    Player.Instance.ActivateSkill(skill, null, ref modifiedTravelTime);
+                }
             }
 
             // Отримуємо спрайти для трьох тайлів

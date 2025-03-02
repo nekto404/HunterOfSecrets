@@ -67,7 +67,7 @@ public class Player
             // Активація навичок при отриманні стека ефекту
             foreach (var skill in GetGetPlayerEffectStacksSkills())
             {
-                if (skill.TriggerValue == 0 || CurrentStatuses[statusIndex] >= skill.TriggerValue)
+                if (statusIndex == skill.EffectValueAdditional && CurrentStatuses[statusIndex] >= skill.TriggerValue)
                 {
                     float dummyTravelTime = 0f;
                     ActivateSkill(skill, null, ref dummyTravelTime);
@@ -80,7 +80,7 @@ public class Player
         }
     }
 
-    private void ActivateSkill(Skill skill, Item item, ref float modifiedTravelTime)
+    public void ActivateSkill(Skill skill, Item item, ref float modifiedTravelTime)
     {
         switch (skill.Effect)
         {

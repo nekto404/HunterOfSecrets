@@ -34,8 +34,9 @@ public class Skill
     public Trigger Trigger;
     public int TriggerValue;
     public Effect Effect;
-    public int EffectValue;
 
+
+    public int EffectValue;
     [Tooltip("EffectValueAdditional: 1 - Намокання, 2 - Виснаження")]
     public int EffectValueAdditional;
 
