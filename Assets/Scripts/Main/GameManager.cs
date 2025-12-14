@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -14,18 +15,23 @@ public class GameManager : MonoBehaviour
     private Shop shopInstance;
     [SerializeField]
     private Location currentLocation;
+    [SerializeField]
+    private Location[] allLocations; // Всі доступні локації
 
     [SerializeField]
     private float timeRemaining; // Залишок часу
     [SerializeField]
     private bool isRoundActive = false;
     [SerializeField]
-    private List<int> fullPath = new List<int>();
+    private bool _isReturning = false; // Чи повертається гравець назад
+    public bool isReturning => _isReturning; // Публічний доступ для читання
+    [SerializeField]
+    private List<int> fullPath = new List<int>(); // Повний пройдений шлях
     [SerializeField]
     private Coroutine pathTraversalCoroutine;
 
-    public int secretsFound = 0; // Кількість знайдених секретів
-    public int secretsRequiredForEvacuation = 3;
+    [Header("Game Settings")]
+    public int secretsPerLocation = 3; // Скільки секретів на кожній локації
 
     private void Awake()
     {
@@ -40,6 +46,25 @@ public class GameManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    private void Start()
+    {
+        // Завантажуємо всі локації з Resources
+        LoadAllLocations();
+    }
+
+    private void LoadAllLocations()
+    {
+        allLocations = Resources.LoadAll<Location>("Locations");
+        if (allLocations.Length == 0)
+        {
+            Debug.LogError("Не знайдено жодної локації в Resources/Locations!");
+        }
+        else
+        {
+            Debug.Log($"Завантажено {allLocations.Length} локацій.");
+        }
+    }
+
     public void StartGame()
     {
         // Очищуємо стан попередньої гри
@@ -48,6 +73,11 @@ public class GameManager : MonoBehaviour
         if (Player.Instance == null)
         {
             Player.InitializeInstance();
+        }
+
+        if (GameProgress.Instance == null)
+        {
+            GameProgress.InitializeInstance();
         }
 
         if (menuController != null)
@@ -60,10 +90,15 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        // Ініціалізуємо гравця
         Player.Instance.Initialize();
 
+        // Ініціалізуємо прогрес гри
+        GameProgress.Instance.Initialize(allLocations, secretsPerLocation);
+
+        // Завантажуємо магазин та локацію
         LoadShop();
-        LoadRandomLocation();
+        LoadNextLocation();
         menuController.GameShop.SetActive(true);
     }
 
@@ -85,9 +120,6 @@ public class GameManager : MonoBehaviour
             shopInstance = null;
         }
 
-        // Очищуємо локацію
-        currentLocation = null;
-
         // Очищуємо шлях
         if (fullPath == null)
         {
@@ -98,9 +130,9 @@ public class GameManager : MonoBehaviour
             fullPath.Clear();
         }
 
-        // Скидаємо лічильники
-        secretsFound = 0;
+        // Скидаємо лічильники раунду
         isRoundActive = false;
+        _isReturning = false;
         timeRemaining = 0;
 
         Debug.Log("Стан гри очищено.");
@@ -125,18 +157,25 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void LoadRandomLocation()
+    private void LoadNextLocation()
     {
-        Location[] locations = Resources.LoadAll<Location>("Locations");
+        // Отримуємо наступну незавершену локацію
+        Location nextLocation = GameProgress.Instance.GetNextIncompleteLocation();
 
-        if (locations.Length > 0)
+        if (nextLocation != null)
         {
-            currentLocation = locations[Random.Range(0, locations.Length)];
-            Debug.Log("Випадкова локація завантажена: " + currentLocation.locationName);
+            currentLocation = nextLocation;
+            var progress = GameProgress.Instance.GetLocationProgress(currentLocation);
+            
+            Debug.Log($"Завантажена локація: {currentLocation.locationName}");
+            Debug.Log($"Прогрес локації: {progress.secretsFound}/{progress.secretsRequired}");
+            Debug.Log($"Загальний прогрес: {GameProgress.Instance.GetProgressString()}");
         }
         else
         {
-            Debug.LogWarning("Не вдалося знайти жодної локації в Resources/Locations.");
+            // Всі локації завершені - фінальна перемога!
+            Debug.Log("Всі локації завершені! Фінальна перемога!");
+            ShowFinalVictory();
         }
     }
 
@@ -151,7 +190,14 @@ public class GameManager : MonoBehaviour
 
     public void RestartGame()
     {
-        Debug.Log("Перезапуск гри...");
+        Debug.Log("Повний рестарт гри...");
+        
+        // Очищуємо прогрес
+        if (GameProgress.Instance != null)
+        {
+            GameProgress.Instance.Reset();
+        }
+        
         StartGame();
     }
 
@@ -163,9 +209,15 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        var progress = GameProgress.Instance.GetLocationProgress(currentLocation);
+        string message = $"Location: {currentLocation.locationName}\n" +
+                        $"Secrets here: {progress.secretsFound}/{progress.secretsRequired}\n" +
+                        $"Total progress: {GameProgress.Instance.GetProgressString()}\n\n" +
+                        $"Are you ready to start the exploration?";
+
         // Створюємо нову подію UnityEvent
         UnityEvent onYesEvent = new UnityEvent();
-        onYesEvent.RemoveAllListeners(); // Очищаємо можливих старих слухачів
+        onYesEvent.RemoveAllListeners();
 
         // Додаємо обробник для кнопки так
         onYesEvent.AddListener(StartRound);
@@ -173,8 +225,8 @@ public class GameManager : MonoBehaviour
         // Викликаємо метод MenuController для відображення ConfirmationUI
         menuController.ShowConfirmation(
             new List<UnityEvent> { onYesEvent },
-            new List<UnityEvent>(), // Порожній список для кнопки "Ні"
-            "Are you ready to start the exploration?"
+            new List<UnityEvent>(),
+            message
         );
     }
 
@@ -187,29 +239,38 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        // Отримуємо індекс гравця (із забезпеченням 0, якщо рівень нижче одно)
+        // Отримуємо індекс гравця
         int playerLevel = Mathf.Clamp(Player.Instance.Level - 1, 0, currentLocation.travelTimes.Length - 1);
 
-        // Встановлюємо залишковий таймер з `travelTimes`
+        // Встановлюємо залишковий таймер
         timeRemaining = currentLocation.travelTimes[playerLevel];
 
         isRoundActive = true;
+        _isReturning = false;
         menuController.GameShop.SetActive(false);
         menuController.GameLocation.SetActive(true);
 
-        // Розраховуємо навички, що активуються при вході на тайл
-        Player.Instance.CalculateTileEnterSkills();
+        // Скидаємо лічильник секретів поточного забігу
+        GameProgress.Instance.CurrentRunSecrets = 0;
 
-        // Розраховуємо навички, що активуються при отриманні стаку статусу
+        // Розраховуємо навички
+        Player.Instance.CalculateTileEnterSkills();
         Player.Instance.CalculateGetPlayerEffectStacksSkills();
 
-        // Показуємо вибір шляху через ShowPathSelection
+        // Показуємо вибір шляху
         ShowPathSelection();
     }
 
     private void ShowPathSelection()
     {
-        // Отримуємо два випадкових шляхи через метод у Location
+        // Не показуємо вибір шляху, якщо гравець повертається
+        if (_isReturning)
+        {
+            Debug.Log("Гравець повертається назад, вибір шляху недоступний.");
+            return;
+        }
+
+        // Отримуємо два випадкових шляхи
         var randomPaths = currentLocation.GetTwoRandomPaths();
 
         if (randomPaths == null || randomPaths.Count < 2)
@@ -221,16 +282,16 @@ public class GameManager : MonoBehaviour
         // Налаштування дій для першого шляху
         var firstPathActions = new List<UnityEngine.Events.UnityEvent>();
         var firstAction = new UnityEngine.Events.UnityEvent();
-        firstAction.AddListener(() => OnPathChosen(randomPaths[0])); // Передаємо перший шлях
+        firstAction.AddListener(() => OnPathChosen(randomPaths[0]));
         firstPathActions.Add(firstAction);
 
         // Налаштування дій для другого шляху
         var secondPathActions = new List<UnityEngine.Events.UnityEvent>();
         var secondAction = new UnityEngine.Events.UnityEvent();
-        secondAction.AddListener(() => OnPathChosen(randomPaths[1])); // Передаємо другий шлях
+        secondAction.AddListener(() => OnPathChosen(randomPaths[1]));
         secondPathActions.Add(secondAction);
+        
         menuController.LocationUI.HideAll();
-        // Показати UI для вибору шляху
         menuController.LocationUI.ShowPathUI(randomPaths[0].pathSteps, randomPaths[1].pathSteps, firstPathActions, secondPathActions);
     }
 
@@ -249,6 +310,55 @@ public class GameManager : MonoBehaviour
             pathTraversalCoroutine = null;
         }
         pathTraversalCoroutine = StartCoroutine(TraversePath(chosenPath.pathSteps));
+    }
+
+    // Метод для початку дострокової втечі (викликається з UI)
+    public void StartEarlyEscape()
+    {
+        if (!isRoundActive || _isReturning)
+        {
+            Debug.LogWarning("Неможливо почати втечу зараз.");
+            return;
+        }
+
+        if (GameProgress.Instance.CurrentRunSecrets < 1)
+        {
+            Debug.LogWarning("Потрібно знайти хоча б один секрет перед втечею!");
+            return;
+        }
+
+        Debug.Log($"Гравець вирішив втекти достроково з {GameProgress.Instance.CurrentRunSecrets} секретами!");
+        
+        // Показуємо підтвердження
+        ShowEscapeConfirmation();
+    }
+
+    private void ShowEscapeConfirmation()
+    {
+        List<UnityEvent> yesActions = new List<UnityEvent>();
+        UnityEvent yesAction = new UnityEvent();
+        yesAction.AddListener(() =>
+        {
+            Debug.Log("Підтверджено втечу!");
+            StartReturnJourney();
+        });
+        yesActions.Add(yesAction);
+
+        List<UnityEvent> noActions = new List<UnityEvent>();
+        UnityEvent noAction = new UnityEvent();
+        noAction.AddListener(() =>
+        {
+            Debug.Log("Втечу скасовано, продовжуємо дослідження.");
+            menuController.LocationUI.HideAll();
+            ShowPathSelection();
+        });
+        noActions.Add(noAction);
+
+        string message = $"Escape now with {GameProgress.Instance.CurrentRunSecrets} secret(s)?\n\n" +
+                        $"You can continue exploring to find more secrets,\n" +
+                        $"but you risk running out of time!";
+
+        menuController.ShowConfirmation(yesActions, noActions, message);
     }
 
     private IEnumerator TraversePath(int[] pathStepIds)
@@ -279,7 +389,7 @@ public class GameManager : MonoBehaviour
             Sprite nextTileSprite = i < pathStepIds.Length - 1 ? TileManager.Instance.GetTileById(pathStepIds[i + 1]).sprite : null;
 
             float timeSpent = 0f;
-            float updateInterval = 0.1f; // Інтервал оновлення (10 разів на секунду)
+            float updateInterval = 0.1f;
 
             // Відображаємо початковий стан подорожі
             menuController.LocationUI.ShowRunUI(previousTileSprite, currentTileSprite, nextTileSprite, 0f);
@@ -291,17 +401,17 @@ public class GameManager : MonoBehaviour
                 if (Player.Instance.ShouldStop())
                 {
                     Debug.Log("Гравець зупинився на 3 секунди.");
-                    yield return new WaitForSeconds(3f); // Зупиняємо гравця на 3 секунди
+                    yield return new WaitForSeconds(3f);
                 }
 
-                yield return new WaitForSeconds(updateInterval); // Чекаємо 0.1 секунди
-                timeSpent += updateInterval * Player.Instance.GetSpeedModifier(); // Застосовуємо модифікатор швидкості
+                yield return new WaitForSeconds(updateInterval);
+                timeSpent += updateInterval * Player.Instance.GetSpeedModifier();
 
                 // Оновлюємо прогрес у LocationUI
                 float progress = Mathf.Clamp01(timeSpent / modifiedTravelTime);
                 menuController.LocationUI.ShowRunUI(previousTileSprite, currentTileSprite, nextTileSprite, progress);
 
-                // Раніше застосування ефектів, якщо це є, по завершенні подорожі тайлом
+                // Застосовуємо негативні ефекти
                 if (currentTile.negativeEffect > 0)
                 {
                     int effectInterval = Mathf.FloorToInt(timeSpent / modifiedTravelTime);
@@ -323,55 +433,132 @@ public class GameManager : MonoBehaviour
 
         Debug.Log("Гравець завершив проходження шляху.");
 
-        // Якщо доступні події у поточній локації
-        if (currentLocation.events.Count > 0)
+        // Якщо не повертаємося - показуємо події
+        if (!_isReturning)
         {
-            LocationEvent randomEvent = currentLocation.events[UnityEngine.Random.Range(0, currentLocation.events.Count)];
-            ShowLocationEvent(randomEvent);
+            // Якщо доступні події у поточній локації
+            if (currentLocation.events.Count > 0)
+            {
+                LocationEvent randomEvent = currentLocation.events[UnityEngine.Random.Range(0, currentLocation.events.Count)];
+                ShowLocationEvent(randomEvent);
+            }
+            else
+            {
+                Debug.LogWarning("У поточній локації немає доступних подій.");
+                ShowPathSelection();
+            }
         }
         else
         {
-            Debug.LogWarning("У поточній локації немає доступних подій.");
+            // Якщо повертаємося і досягли кінця - повернення успішне!
+            Debug.Log("Гравець успішно повернувся!");
+            CompleteRun(true);
         }
-        // Якщо після завершення продовжується раунд
     }
 
-    private float ActivateSkill(Skill skill, Tile currentTile, float modifiedTravelTime)
+    private IEnumerator TraversePathBack()
     {
-        switch (skill.Effect)
+        Debug.Log("Початок повернення назад по пройденому шляху...");
+        
+        // Створюємо зворотний шлях
+        List<int> reversePath = new List<int>(fullPath);
+        reversePath.Reverse();
+
+        for (int i = 0; i < reversePath.Count; i++)
         {
-            case Effect.RemoveStackWithChance:
-                if (UnityEngine.Random.Range(0, 100) < skill.EffectValue)
-                {
-                    Player.Instance.RemoveStatus(skill.EffectValueAdditional);
-                    Debug.Log($"Навик {skill.EffectDescription} активований: знімаємо стак статуса {skill.EffectValueAdditional}");
-                }
-                break;
+            // Отримуємо поточний тайл за його ID
+            Tile currentTile = TileManager.Instance.GetTileById(reversePath[i]);
+            if (currentTile == null)
+            {
+                Debug.LogWarning($"Тайл за ID {reversePath[i]} не знайдено. Пропускаємо.");
+                continue;
+            }
 
-            case Effect.AbbreviatedPassageOfTile:
-                // Зменшення часу проходження тайлу
-                if (skill.EffectValue > 0)
-                {
-                    modifiedTravelTime /= skill.EffectValue;
-                    Debug.Log($"Навик {skill.EffectDescription} активований: час проходження тайлу зменшено до {modifiedTravelTime} секунд.");
-                }
-                break;
+            // Отримуємо початкове значення для часу на тайл
+            float modifiedTravelTime = currentTile.travelTime;
 
-            case Effect.AddStackWithChance:
-                if (UnityEngine.Random.Range(0, 100) < skill.EffectValue)
+            // Отримуємо спрайти для стану руху (зворотний порядок)
+            Sprite previousTileSprite = i > 0 ? TileManager.Instance.GetTileById(reversePath[i - 1]).sprite : null;
+            Sprite currentTileSprite = currentTile.sprite;
+            Sprite nextTileSprite = i < reversePath.Count - 1 ? TileManager.Instance.GetTileById(reversePath[i + 1]).sprite : null;
+
+            float timeSpent = 0f;
+            float updateInterval = 0.1f;
+
+            // Відображаємо початковий стан подорожі
+            menuController.LocationUI.ShowRunUI(previousTileSprite, currentTileSprite, nextTileSprite, 0f);
+
+            // Цикл підрахування часу
+            while (timeSpent < modifiedTravelTime)
+            {
+                // Перевіряємо, чи потрібно гравцю зупинитися
+                if (Player.Instance.ShouldStop())
                 {
-                    Player.Instance.ApplyStatus(skill.EffectValueAdditional);
-                    Debug.Log($"Навик {skill.EffectDescription} активований: додано стак статуса {skill.EffectValueAdditional}");
+                    Debug.Log("Гравець зупинився на 3 секунди при поверненні.");
+                    yield return new WaitForSeconds(3f);
                 }
-                break;
+
+                yield return new WaitForSeconds(updateInterval);
+                timeSpent += updateInterval * Player.Instance.GetSpeedModifier();
+
+                // Оновлюємо прогрес у LocationUI
+                float progress = Mathf.Clamp01(timeSpent / modifiedTravelTime);
+                menuController.LocationUI.ShowRunUI(previousTileSprite, currentTileSprite, nextTileSprite, progress);
+
+                // Застосовуємо негативні ефекти і при поверненні
+                if (currentTile.negativeEffect > 0)
+                {
+                    int effectInterval = Mathf.FloorToInt(timeSpent / modifiedTravelTime);
+                    if (effectInterval > 0 && Mathf.FloorToInt((timeSpent - updateInterval) / modifiedTravelTime) < effectInterval)
+                    {
+                        ApplyNegativeEffect(currentTile.negativeEffect);
+                    }
+                }
+
+                Debug.Log($"Повернення - прогрес на тайлі {currentTile.tileName}: {progress * 100}%");
+            }
+
+            Debug.Log($"Гравець успішно повернувся через тайл {currentTile.tileName} (ID: {reversePath[i]})");
         }
 
-        if (skill.OneTimeUse)
+        // Приховуємо RunUI після завершення повернення
+        menuController.LocationUI.HideAll();
+
+        Debug.Log("Гравець успішно завершив повернення!");
+        
+        // Успішне завершення забігу!
+        CompleteRun(true);
+    }
+
+    private void StartReturnJourney()
+    {
+        _isReturning = true;
+        
+        // Зупиняємо поточну корутину якщо вона є
+        if (pathTraversalCoroutine != null)
         {
-            // Логіка для видалення одноразового предмета
+            StopCoroutine(pathTraversalCoroutine);
+            pathTraversalCoroutine = null;
         }
 
-        return modifiedTravelTime;
+        // Показуємо повідомлення гравцю
+        List<UnityEvent> continueActions = new List<UnityEvent>();
+        UnityEvent continueAction = new UnityEvent();
+        continueAction.AddListener(() =>
+        {
+            Debug.Log("Гравець розпочинає повернення.");
+            menuController.LocationUI.HideAll();
+            
+            // Запускаємо повернення
+            pathTraversalCoroutine = StartCoroutine(TraversePathBack());
+        });
+        continueActions.Add(continueAction);
+
+        menuController.LocationUI.HideAll();
+        menuController.LocationUI.ShowTextResultUI(
+            continueActions, 
+            $"Time to return! You're bringing back {GameProgress.Instance.CurrentRunSecrets} secret(s)!"
+        );
     }
 
     private void ShowLocationEvent(LocationEvent locationEvent)
@@ -418,30 +605,10 @@ public class GameManager : MonoBehaviour
         Debug.Log($"Опис події: {locationEvent.description}");
     }
 
-    public void CheckEvacuationAvailability()
-    {
-        if (secretsFound >= secretsRequiredForEvacuation)
-        {
-            Debug.Log("Відкрито можливість евакуації!");
-            EndRound();
-        }
-    }
-
     public void ProcessEventOutcome(EventOutcome outcome)
     {
-        // List of actions to execute after showing the result
-        List<UnityEvent> skipActions = new List<UnityEvent>();
-        UnityEvent skipAction = new UnityEvent();
-        skipAction.AddListener(() =>
-        {
-            Debug.Log("The player finished viewing the event result.");
-            // Return to path selection
-
-            ShowPathSelection();
-        });
-        skipActions.Add(skipAction);
-
         string message = string.Empty;
+        bool shouldAutoEscape = false;
 
         switch (outcome.outcomeType)
         {
@@ -469,40 +636,87 @@ public class GameManager : MonoBehaviour
                 break;
 
             case EventOutcome.OutcomeType.SecretFounded:
-                secretsFound++;
-                message = "You found a secret!";
-                CheckEvacuationAvailability();
+                GameProgress.Instance.AddSecretToCurrentRun();
+                
+                var locationProgress = GameProgress.Instance.GetLocationProgress(currentLocation);
+                int totalPossible = locationProgress.secretsFound + GameProgress.Instance.CurrentRunSecrets;
+                int secretsNeeded = locationProgress.secretsRequired - locationProgress.secretsFound;
+                
+                // Перевіряємо чи знайдено достатньо секретів для завершення локації
+                if (GameProgress.Instance.CurrentRunSecrets >= secretsNeeded)
+                {
+                    shouldAutoEscape = true;
+                    message = $"You found the final secret for this location!\n" +
+                             $"Current run: {GameProgress.Instance.CurrentRunSecrets} secret(s)\n" +
+                             $"This location will be: {totalPossible}/{locationProgress.secretsRequired} ✅\n\n" +
+                             $"Time to escape!";
+                }
+                else
+                {
+                    message = $"You found a secret!\n" +
+                             $"Current run: {GameProgress.Instance.CurrentRunSecrets} secret(s)\n" +
+                             $"This location: {totalPossible}/{locationProgress.secretsRequired}\n" +
+                             $"Need {secretsNeeded - GameProgress.Instance.CurrentRunSecrets} more to complete!";
+                }
                 break;
 
             case EventOutcome.OutcomeType.ItemReward:
-                // Placeholder for item reward handling
                 Debug.Log($"Item found: {outcome.itemReward.Name}. UI implementation pending.");
                 ShowItemRewardPlaceholder(outcome.itemReward);
-                return; // Exit to avoid calling ShowTextResultUI
+                return;
         }
 
         if (!string.IsNullOrEmpty(message))
         {
-            // Display result as text
+            // Створюємо дії для продовження
+            List<UnityEvent> skipActions = new List<UnityEvent>();
+            UnityEvent skipAction = new UnityEvent();
+            
+            if (shouldAutoEscape)
+            {
+                // Якщо досягли максимуму секретів - автоматична втеча
+                skipAction.AddListener(() =>
+                {
+                    Debug.Log("Автоматичний початок втечі після завершення локації.");
+                    StartReturnJourney();
+                });
+            }
+            else
+            {
+                // Інакше продовжуємо дослідження
+                skipAction.AddListener(() =>
+                {
+                    Debug.Log("The player finished viewing the event result.");
+                    if (!_isReturning)
+                    {
+                        ShowPathSelection();
+                    }
+                });
+            }
+            skipActions.Add(skipAction);
+
             Debug.Log("Send text " + message);
             menuController.LocationUI.HideAll();
             menuController.LocationUI.ShowTextResultUI(skipActions, message);
         }
     }
 
-    // Метод-заповнювач для предметів
     private void ShowItemRewardPlaceholder(Item itemReward)
     {
         Debug.Log($"Тут буде пізно UI для предмета: {itemReward.Name}.");
 
         menuController.LocationUI.HideAll();
-        ShowPathSelection(); // Повертаємо до вибору шляху
+        
+        if (!_isReturning)
+        {
+            ShowPathSelection();
+        }
     }
 
     private void ApplyNegativeEffect(int effectValue)
     {
         Debug.Log($"Гравець отримує негативний ефект: {effectValue}");
-        Player.Instance.ApplyStatus(effectValue); // Метод у класі `Player`
+        Player.Instance.ApplyStatus(effectValue);
         Debug.Log($"Поточні статуси: {Player.Instance.GetActiveStatuses()}");
         UpdatePlayerStatusUI();
     }
@@ -525,7 +739,8 @@ public class GameManager : MonoBehaviour
             }
             else
             {
-                EndRound();
+                // Час вийшов - провал забігу
+                CompleteRun(false);
             }
         }
     }
@@ -540,9 +755,9 @@ public class GameManager : MonoBehaviour
         return shopInstance;
     }
 
-    private void EndRound()
+    private void CompleteRun(bool successful)
     {
-        Debug.Log("Раунд завершено!");
+        Debug.Log($"Завершення забігу. Успішно: {successful}");
         
         // Зупиняємо coroutine якщо він активний
         if (pathTraversalCoroutine != null)
@@ -553,15 +768,80 @@ public class GameManager : MonoBehaviour
 
         isRoundActive = false;
 
-        if (secretsFound >= secretsRequiredForEvacuation)
+        // Зберігаємо прогрес
+        GameProgress.Instance.CompleteCurrentRun(currentLocation, successful);
+
+        if (successful)
         {
-            menuController.ShowWinScreen();
-            Debug.Log("Гру виграно! Ви здійснили евакуацію.");
+            // Успішний забіг - повертаємося в магазин
+            ReturnToShop();
         }
-        else if (timeRemaining <= 0)
+        else
         {
+            // Провал - показуємо екран програшу
             menuController.ShowLoseScreen();
-            Debug.Log("Гру програно! Час завершився.");
+            Debug.Log("Забіг провалено! Час завершився.");
         }
+    }
+
+    private void ReturnToShop()
+    {
+        Debug.Log("Повернення в магазин...");
+        
+        // Очищуємо стан раунду
+        fullPath.Clear();
+        _isReturning = false;
+        currentLocation = null;
+
+        // Перевіряємо чи гра завершена
+        if (GameProgress.Instance.IsGameComplete())
+        {
+            ShowFinalVictory();
+            return;
+        }
+
+        // Показуємо результати забігу
+        ShowRunResults();
+    }
+
+    private void ShowRunResults()
+    {
+        List<UnityEvent> continueActions = new List<UnityEvent>();
+        UnityEvent continueAction = new UnityEvent();
+        continueAction.AddListener(() =>
+        {
+            Debug.Log("Гравець продовжує в магазині.");
+            
+            // Завантажуємо наступну локацію
+            LoadNextLocation();
+            
+            // Оновлюємо магазин
+            if (shopInstance != null)
+            {
+                shopInstance.UpdateAvailableItems();
+            }
+            
+            // Показуємо магазин
+            menuController.LocationUI.HideAll();
+            menuController.GameShop.SetActive(true);
+        });
+        continueActions.Add(continueAction);
+
+        string message = $"Run Complete!\n\n" +
+                        $"Progress: {GameProgress.Instance.GetProgressString()}\n\n" +
+                        $"You can now buy new items and continue your adventure!";
+
+        menuController.LocationUI.ShowTextResultUI(continueActions, message);
+    }
+
+    private void ShowFinalVictory()
+    {
+        Debug.Log("ВСІ ЛОКАЦІЇ ЗАВЕРШЕНІ! ФІНАЛЬНА ПЕРЕМОГА!");
+        
+        menuController.LocationUI.HideAll();
+        menuController.GameShop.SetActive(false);
+        menuController.ShowWinScreen();
+        
+        // Можна додати спеціальне повідомлення про фінальну перемогу
     }
 }
