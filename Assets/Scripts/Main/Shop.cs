@@ -4,20 +4,20 @@ using UnityEngine;
 [System.Serializable]
 public class ItemPool
 {
-    public List<Item> items = new List<Item>(); // Список предметів у конкретному пулі
+    public List<Item> items = new List<Item>(); // РЎРїРёСЃРѕРє РїСЂРµРґРјРµС‚С–РІ Сѓ РєРѕРЅРєСЂРµС‚РЅРѕРјСѓ РїСѓР»С–
 }
 
 public class Shop : MonoBehaviour
 {
     [Header("Shop Configuration")]
-    public List<ItemPool> itemPools = new List<ItemPool>(); // Список пулів, тепер видимий у інспекторі
-    public List<Item> availableItems = new List<Item>();    // Предмети, доступні для покупки
-    public int backpackUpgradeCost;                         // Вартість покращення рюкзака
-    public int refreshCost = 10;                            // Вартість оновлення товарів
+    public List<ItemPool> itemPools = new List<ItemPool>(); // РЎРїРёСЃРѕРє РїСѓР»С–РІ, РєРѕР¶РµРЅ РІРєР°Р·СѓС” РЅР° СЂС–РІРµРЅСЊ РіСЂР°РІС†СЏ
+    public List<Item> availableItems = new List<Item>();    // РџСЂРµРґРјРµС‚Рё, РґРѕСЃС‚СѓРїРЅС– РґР»СЏ РїРѕРєСѓРїРєРё
+    public int backpackUpgradeCost;                         // Р’Р°СЂС‚С–СЃС‚СЊ РїРѕРєСЂР°С‰РµРЅРЅСЏ СЂСЋРєР·Р°РєР°
+    public int refreshCost = 10;                            // Р’Р°СЂС‚С–СЃС‚СЊ РѕРЅРѕРІР»РµРЅРЅСЏ Р°СЃРѕСЂС‚РёРјРµРЅС‚Сѓ
 
     private void Start()
     {
-        // Ініціалізуємо пули предметів, якщо вони ще не заповнені
+        // Р—Р°Р±РµР·РїРµС‡СѓС”РјРѕ РЅР°СЏРІРЅС–СЃС‚СЊ РІСЃС–С… С–РіСЂРѕРІРёС…, СЏРєС‰Рѕ РІРѕРЅРё С‰Рµ РЅРµ РЅР°Р»Р°С€С‚РѕРІР°РЅС–
         for (int i = 0; i < 5; i++)
         {
             if (itemPools.Count <= i || itemPools[i] == null)
@@ -28,19 +28,19 @@ public class Shop : MonoBehaviour
     }
 
 
-    // Метод для оновлення товарів у магазині, вибирає 3 випадкових айтеми з пулів
+    // РњРµС‚РѕРґ РґР»СЏ РѕРЅРѕРІР»РµРЅРЅСЏ СЃРїРёСЃРєСѓ Сѓ РјР°РіР°Р·РёРЅС–, РІРёР±С–СЂ 3 РІРёРїР°РґРєРѕРІРёС… РїСЂРµРґРјРµС‚Р° Р· РїСѓР»Сѓ
     public void UpdateAvailableItems()
     {
         availableItems.Clear();
 
-        // Збираємо айтеми з усіх пулів для вибору
+        // РћР±'С”РґРЅСѓС”РјРѕ СЃРїРёСЃРѕРє Р· СѓСЃС–С… РїСѓР»С–РІ РґР»СЏ РІРёР±РѕСЂСѓ
         List<Item> selectedPool = new List<Item>();
         foreach (var pool in itemPools)
         {
             selectedPool.AddRange(pool.items);
         }
 
-        // Вибираємо 3 випадкових предмети для магазину
+        // Р’РёР±РёСЂР°С”РјРѕ 3 РІРёРїР°РґРєРѕРІРёС… РїСЂРµРґРјРµС‚Р° РґР»СЏ РІС–РґРѕР±СЂР°Р¶РµРЅРЅСЏ
         for (int i = 0; i < 3; i++)
         {
             if (selectedPool.Count > 0)
@@ -51,18 +51,18 @@ public class Shop : MonoBehaviour
             }
         }
 
-        // Оновлюємо вартість покращення рюкзака
+        // РћРЅРѕРІР»СЋС”РјРѕ РІР°СЂС‚С–СЃС‚СЊ РїРѕРєСЂР°С‰РµРЅРЅСЏ СЂСЋРєР·Р°РєР°
         backpackUpgradeCost = CalculateBackpackUpgradeCost(Player.Instance.Backpack.Size);
         Debug.Log("Shop items updated. Available items count: " + availableItems.Count);
     }
 
-    // Метод для обчислення вартості покращення рюкзака
+    // РњРµС‚РѕРґ РґР»СЏ СЂРѕР·СЂР°С…СѓРЅРєСѓ РІР°СЂС‚РѕСЃС‚С– РїРѕРєСЂР°С‰РµРЅРЅСЏ СЂСЋРєР·Р°РєР°
     private int CalculateBackpackUpgradeCost(int currentBackpackSize)
     {
-        return currentBackpackSize; // Приклад розрахунку: 10 монет за кожний розмір
+        return currentBackpackSize; // РџСЂРёРєР»Р°Рґ СЂРѕР·СЂР°С…СѓРЅРєСѓ: 10 РјРѕРЅРµС‚ Р·Р° РєРѕР¶РЅРёР№ СЂС–РІРµРЅСЊ
     }
 
-    // Метод для покупки предмету
+    // РњРµС‚РѕРґ РґР»СЏ РїРѕРєСѓРїРєРё РїСЂРµРґРјРµС‚Р°
     public bool BuyItem(Item item)
     {
         if (Player.Instance.CanAfford(item.Price))
@@ -86,7 +86,7 @@ public class Shop : MonoBehaviour
         return false;
     }
 
-    // Метод для покращення рюкзака
+    // РњРµС‚РѕРґ РґР»СЏ РїРѕРєСЂР°С‰РµРЅРЅСЏ СЂСЋРєР·Р°РєР°
     public bool UpgradeBackpack()
     {
         if (Player.Instance.CanAfford(backpackUpgradeCost))
@@ -104,7 +104,7 @@ public class Shop : MonoBehaviour
         return false;
     }
 
-    // Метод для оновлення товарів у магазині
+    // РњРµС‚РѕРґ РґР»СЏ РѕРЅРѕРІР»РµРЅРЅСЏ СЃРїРёСЃРєСѓ Сѓ РјР°РіР°Р·РёРЅС–
     public bool RefreshShop()
     {
         if (Player.Instance.CanAfford(refreshCost))

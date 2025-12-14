@@ -37,7 +37,7 @@ public class Skill
 
 
     public int EffectValue;
-    [Tooltip("EffectValueAdditional: 1 - Намокання, 2 - Виснаження")]
+    [Tooltip("EffectValueAdditional: 1 - СѓРїРѕРІС–Р»СЊРЅРµРЅРЅСЏ, 2 - Р·СѓРїРёРЅРµРЅРЅСЏ")]
     public int EffectValueAdditional;
 
     public string EffectDescription;

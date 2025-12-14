@@ -26,19 +26,19 @@ public class Backpack
     {
         if (item.Size < 1 || item.Size > 4)
         {
-            Debug.LogError("Розмір предмета має бути від 1 до 4.");
+            Debug.LogError("Р РѕР·РјС–СЂ РїСЂРµРґРјРµС‚Р° РјР°С” Р±СѓС‚Рё РІС–Рґ 1 РґРѕ 4.");
             return false;
         }
 
         if (GetUsedCapacity() + item.Size <= capacity)
         {
             items.Add(item);
-            OnStorageUpdated?.Invoke(); // Викликаємо подію при додаванні предмета
+            OnStorageUpdated?.Invoke(); // Р’РёРєР»РёРєР°С”РјРѕ РїРѕРґС–СЋ РїСЂРё Р·РјС–РЅРµРЅРЅС– С–РЅРІРµРЅС‚Р°СЂСЏ
             return true;
         }
         else
         {
-            Debug.Log("Недостатньо місця для цього предмета.");
+            Debug.Log("РќРµРґРѕСЃС‚Р°С‚РЅСЊРѕ РјС–СЃС†СЏ РґР»СЏ РґР°РЅРѕРіРѕ РїСЂРµРґРјРµС‚Р°.");
             return false;
         }
     }
@@ -48,7 +48,7 @@ public class Backpack
         bool result = items.Remove(item);
         if (result)
         {
-            OnStorageUpdated?.Invoke(); // Викликаємо подію при видаленні предмета
+            OnStorageUpdated?.Invoke(); // Р’РёРєР»РёРєР°С”РјРѕ РїРѕРґС–СЋ РїСЂРё Р·РјС–РЅРµРЅРЅС– С–РЅРІРµРЅС‚Р°СЂСЏ
         }
         return result;
     }
@@ -77,7 +77,7 @@ public class Backpack
     {
         if (currentIndex < 0 || currentIndex >= items.Count || newIndex < 0 || newIndex >= items.Count)
         {
-            Debug.LogError("Індекс виходить за межі рюкзака.");
+            Debug.LogError("Р†РЅРґРµРєСЃРё Р·РЅР°С…РѕРґСЏС‚СЊ Р·Р° РјРµР¶Р°РјРё СЃРїРёСЃРєСѓ.");
             return false;
         }
 
@@ -102,5 +102,12 @@ public class Backpack
             usedSpace += item.Size;
         }
         return (capacity - usedSpace) >= itemSize;
+    }
+
+    public void Clear()
+    {
+        items.Clear();
+        OnStorageUpdated?.Invoke();
+        Debug.Log("Р СЋРєР·Р°Рє РѕС‡РёС‰РµРЅРѕ.");
     }
 }

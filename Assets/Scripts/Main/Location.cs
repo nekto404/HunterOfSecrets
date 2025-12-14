@@ -5,36 +5,36 @@ using UnityEngine;
 [System.Serializable]
 public class Path
 {
-    public int[] pathSteps = new int[5]; // Масив з 5 елементів для зберігання шляху
+    public int[] pathSteps = new int[5]; // РњР°СЃРёРІ Р· 5 С–РЅРґРµРєСЃР°РјРё РґР»СЏ РєРѕРЅРєСЂРµС‚РЅРѕРіРѕ С€Р»СЏС…Сѓ
 }
 
 [CreateAssetMenu(fileName = "NewLocation", menuName = "Game/Location")]
 public class Location : ScriptableObject
 {
-    [Header("Основні параметри локації")]
-    public string locationName;                // Назва локації
+    [Header("Р—Р°РіР°Р»СЊРЅС– РїР°СЂР°РјРµС‚СЂРё Р»РѕРєР°С†С–С—")]
+    public string locationName;                // РќР°Р·РІР° Р»РѕРєР°С†С–С—
     [TextArea]
-    public string description;                 // Опис локації
-    public Sprite locationSprite;              // Спрайт локації
+    public string description;                 // РћРїРёСЃ Р»РѕРєР°С†С–С—
+    public Sprite locationSprite;              // РЎРїСЂР°Р№С‚ Р»РѕРєР°С†С–С—
 
-    [Header("Налаштування проходження")]
-    [Tooltip("Час на проходження для кожного рівня гравця від 1 до 5")]
-    public int[] travelTimes = new int[5];     // Час проходження для кожного рівня гравця
+    [Header("РќР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ РїРѕРґРѕСЂРѕР¶СѓРІР°РЅРЅСЏ")]
+    [Tooltip("Р§Р°СЃ РЅР° РїРѕРґРѕСЂРѕР¶СѓРІР°РЅРЅСЏ РґР»СЏ РєРѕР¶РЅРѕРіРѕ СЂС–РІРЅСЏ РіСЂР°РІС†СЏ РІС–Рґ 1 РґРѕ 5")]
+    public int[] travelTimes = new int[5];     // Р§Р°СЃ РїРѕРґРѕСЂРѕР¶СѓРІР°РЅРЅСЏ РґР»СЏ РєРѕР¶РЅРѕРіРѕ СЂС–РІРЅСЏ РіСЂР°РІС†СЏ
 
-    [Header("Події та шляхи")]
-    public List<LocationEvent> events;         // Перелік доступних подій
-    public List<Path> paths = new List<Path>(); // Список шляхів, де кожен шлях є екземпляром класу Path
+    [Header("РџРѕРґС–С— РЅР° Р»РѕРєР°С†С–С—")]
+    public List<LocationEvent> events;         // РЎРїРёСЃРѕРє РјРѕР¶Р»РёРІРёС… РїРѕРґС–Р№
+    public List<Path> paths = new List<Path>(); // РЎРїРёСЃРѕРє С€Р»СЏС…С–РІ, СЏРєС– РјРѕР¶СѓС‚СЊ Р±СѓС‚Рё Сѓ РїРѕРґРѕСЂРѕР¶СѓРІР°Р»СЊРЅС–Р№ РјРµСЂРµР¶С– Path
 
-    // Метод для отримання двох випадкових шляхів
+    // РњРµС‚РѕРґ РґР»СЏ РѕС‚СЂРёРјР°РЅРЅСЏ РґРІРѕС… РІРёРїР°РґРєРѕРІРёС… С€Р»СЏС…С–РІ
     public List<Path> GetTwoRandomPaths()
     {
         if (paths.Count < 2)
         {
-            Debug.LogWarning("Недостатньо шляхів для вибору двох унікальних.");
+            Debug.LogWarning("РќРµРґРѕСЃС‚Р°С‚РЅСЊРѕ С€Р»СЏС…С–РІ РґР»СЏ РІРёР±РѕСЂСѓ РґРІРѕС… РІРёРїР°РґРєРѕРІРёС….");
             return paths;
         }
 
-        // Вибір двох випадкових шляхів
+        // Р’РёР±С–СЂ РґРІРѕС… РІРёРїР°РґРєРѕРІРёС… С€Р»СЏС…С–РІ
         int firstPathIndex = Random.Range(0, paths.Count);
         int secondPathIndex;
         do

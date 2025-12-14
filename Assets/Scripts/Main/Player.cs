@@ -64,7 +64,7 @@ public class Player
             CurrentStatuses[statusIndex]++;
             Debug.Log("Status " + statusIndex + " applied. Current count: " + CurrentStatuses[statusIndex]);
 
-            // Активація навичок при отриманні стека ефекту
+            // РџРµСЂРµРІС–СЂСЏС”РјРѕ РЅР°РІРёС‡РєРё РїСЂРё РѕС‚СЂРёРјР°РЅРЅС– СЃС‚Р°РєСѓ СЃС‚Р°С‚СѓСЃСѓ
             foreach (var skill in GetGetPlayerEffectStacksSkills())
             {
                 if (statusIndex == skill.EffectValueAdditional && CurrentStatuses[statusIndex] >= skill.TriggerValue)
@@ -88,17 +88,17 @@ public class Player
                 if (UnityEngine.Random.Range(0, 100) < skill.EffectValue)
                 {
                     RemoveStatus(skill.EffectValueAdditional);
-                    Debug.Log($"Ефект {skill.EffectDescription} активовано: видалено стек ефекту {skill.EffectValueAdditional}");
+                    Debug.Log($"РќР°РІРёРє {skill.EffectDescription} Р°РєС‚РёРІРѕРІР°РЅРѕ: Р·РЅС–РјР°С”РјРѕ СЃС‚Р°Рє СЃС‚Р°С‚СѓСЃР° {skill.EffectValueAdditional}");
                 }
                 break;
 
             case Effect.AbbreviatedPassageOfTile:
-                // Скорочення часу проходження тайла
+                // Р—РјРµРЅС€РµРЅРЅСЏ С‡Р°СЃСѓ РїСЂРѕС…РѕРґР¶РµРЅРЅСЏ С‚Р°Р№Р»Р°
                 if (item != null)
                 {
                     float reduction = modifiedTravelTime * (skill.EffectValue / 100f);
                     modifiedTravelTime -= reduction;
-                    Debug.Log($"Ефект {skill.EffectDescription} активовано: час проходження тайла скорочено на {reduction} секунд.");
+                    Debug.Log($"РќР°РІРёРє {skill.EffectDescription} Р°РєС‚РёРІРѕРІР°РЅРѕ: С‡Р°СЃ РїСЂРѕС…РѕРґР¶РµРЅРЅСЏ С‚Р°Р№Р»Р° Р·РјРµРЅС€РµРЅРѕ РЅР° {reduction} СЃРµРєСѓРЅРґ.");
                 }
                 break;
 
@@ -106,7 +106,7 @@ public class Player
                 if (UnityEngine.Random.Range(0, 100) < skill.EffectValue)
                 {
                     ApplyStatus(skill.EffectValueAdditional);
-                    Debug.Log($"Ефект {skill.EffectDescription} активовано: додано стек ефекту {skill.EffectValueAdditional}");
+                    Debug.Log($"РќР°РІРёРє {skill.EffectDescription} Р°РєС‚РёРІРѕРІР°РЅРѕ: РґРѕРґР°РЅРѕ СЃС‚Р°Рє СЃС‚Р°С‚СѓСЃР° {skill.EffectValueAdditional}");
                 }
                 break;
         }
@@ -115,7 +115,7 @@ public class Player
         {
             Backpack.RemoveItem(item);
             RemoveItemSkills(item);
-            Debug.Log($"Предмет {item.Name} видалено з рюкзака після одноразового використання.");
+            Debug.Log($"РџСЂРµРґРјРµС‚ {item.Name} РІРёРґР°Р»РµРЅРѕ Р· СЂСЋРєР·Р°РєР° С‡РµСЂРµР· РѕРґРЅРѕСЂР°Р·РѕРІРµ РІРёРєРѕСЂРёСЃС‚Р°РЅРЅСЏ.");
         }
     }
 
@@ -141,7 +141,7 @@ public class Player
                 }
             }
         }
-        Debug.Log($"Загальна кількість навичок, що активуються при отриманні стека ефекту: {getPlayerEffectStacksSkills.Count}");
+        Debug.Log($"Р РѕР·СЂР°С…РѕРІР°РЅРѕ РєС–Р»СЊРєС–СЃС‚СЊ РЅР°РІРёС‡РѕРє, С‰Рѕ Р°РєС‚РёРІСѓСЋС‚СЊСЃСЏ РїСЂРё РѕС‚СЂРёРјР°РЅРЅС– СЃС‚Р°РєСѓ СЃС‚Р°С‚СѓСЃСѓ: {getPlayerEffectStacksSkills.Count}");
     }
 
     public List<Skill> GetGetPlayerEffectStacksSkills()
@@ -162,7 +162,7 @@ public class Player
                 }
             }
         }
-        Debug.Log($"Загальна кількість навичок, що активуються при вході на тайл: {tileEnterSkills.Count}");
+        Debug.Log($"Р РѕР·СЂР°С…РѕРІР°РЅРѕ РєС–Р»СЊРєС–СЃС‚СЊ РЅР°РІРёС‡РѕРє, С‰Рѕ Р°РєС‚РёРІСѓСЋС‚СЊСЃСЏ РїСЂРё РІС…РѕРґС– РЅР° С‚Р°Р№Р»: {tileEnterSkills.Count}");
     }
 
     public List<Skill> GetTileEnterSkills()
@@ -172,13 +172,24 @@ public class Player
 
     public void Initialize()
     {
-        Coins = 40;                        // Початкова кількість монет
-        Backpack = new Backpack();           // Створення нового рюкзака
-        Storage = new Backpack();             // Створення нового складу
-        Skills = new List<PlayerSkill>();    // Порожній список навичок
-        CurrentStatuses = new int[10];       // Масив статусів
-        Level = 1;                           // Початковий рівень
+        Coins = 40;                        // РџРѕС‡Р°С‚РєРѕРІР° РєС–Р»СЊРєС–СЃС‚СЊ РјРѕРЅРµС‚
+        Backpack = new Backpack();           // РЎС‚РІРѕСЂСЋС”РјРѕ РЅРѕРІРёР№ СЂСЋРєР·Р°Рє
+        Storage = new Backpack();             // РЎС‚РІРѕСЂСЋС”РјРѕ РЅРѕРІРµ СЃС…РѕРІРёС‰Рµ
+        Skills = new List<PlayerSkill>();    // РћС‡РёС‰Р°С”РјРѕ СЃРїРёСЃРѕРє РЅР°РІРёС‡РѕРє
+        CurrentStatuses = new int[10];       // РќСѓР»СЋС”РјРѕ СЃС‚Р°С‚СѓСЃРё
+        Level = 1;                           // Р’СЃС‚Р°РЅРѕРІР»СЋС”РјРѕ СЂС–РІРµРЅСЊ
+        
+        // РћС‡РёС‰СѓС”РјРѕ РєРµС€РѕРІР°РЅС– РЅР°РІРёС‡РєРё
+        tileEnterSkills.Clear();
+        getPlayerEffectStacksSkills.Clear();
+        
+        // РћС‡РёС‰СѓС”РјРѕ РїС–РґРїРёСЃРЅРёРєС–РІ РїРѕРґС–Р№ (С‰РѕР± СѓРЅРёРєРЅСѓС‚Рё РІРёС‚РѕРєСѓ РїР°Рј'СЏС‚С–)
+        OnCoinsChanged = null;
+        
+        // РџРѕРІС–РґРѕРјР»СЏС”РјРѕ РїСЂРѕ РїРѕС‡Р°С‚РєРѕРІСѓ РєС–Р»СЊРєС–СЃС‚СЊ РјРѕРЅРµС‚
         OnCoinsChanged?.Invoke(Coins);
+        
+        Debug.Log("Р“СЂР°РІРµС†СЊ С–РЅС–С†С–Р°Р»С–Р·РѕРІР°РЅРёР№: Coins=" + Coins + ", Level=" + Level);
     }
 
     public void AddCoins(int amount)
@@ -224,16 +235,16 @@ public class Player
         float speedModifier = 1.0f;
         if (CurrentStatuses[1] > 0)
         {
-            speedModifier -= 0.01f * CurrentStatuses[1]; // Зменшення швидкості на 1% за кожну одиницю ефекту 1
+            speedModifier -= 0.01f * CurrentStatuses[1]; // Р—РјРµРЅС€СѓС”РјРѕ С€РІРёРґРєС–СЃС‚СЊ РЅР° 1% Р·Р° РєРѕР¶РЅСѓ РѕРґРёРЅРёС†СЋ СЃС‚Р°С‚СѓСЃР° 1
         }
-        return Mathf.Max(speedModifier, 0.1f); // Мінімальна швидкість 10%
+        return Mathf.Max(speedModifier, 0.1f); // РњС–РЅС–РјР°Р»СЊРЅР° С€РІРёРґРєС–СЃС‚СЊ 10%
     }
 
     public bool ShouldStop()
     {
         if (CurrentStatuses[2] > 20)
         {
-            CurrentStatuses[2] -= 20; // Зменшення значення ефекту 2 на 20
+            CurrentStatuses[2] -= 20; // Р—РјРµРЅС€СѓС”РјРѕ РєС–Р»СЊРєС–СЃС‚СЊ СЃС‚Р°С‚СѓСЃР° 2 РЅР° 20
             return true;
         }
         return false;
@@ -275,6 +286,3 @@ public class Player
         return string.Join(", ", activeStatuses);
     }
 }
-
-
-

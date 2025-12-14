@@ -16,7 +16,7 @@ public class GameManager : MonoBehaviour
     private Location currentLocation;
 
     [SerializeField]
-    private float timeRemaining; // Залишок часу
+    private float timeRemaining; // Р—Р°Р»РёС€РѕРє С‡Р°СЃСѓ
     [SerializeField]
     private bool isRoundActive = false;
     [SerializeField]
@@ -24,14 +24,14 @@ public class GameManager : MonoBehaviour
     [SerializeField]
     private Coroutine pathTraversalCoroutine;
 
-    public int secretsFound = 0; // Кількість знайдених секретів
+    public int secretsFound = 0; // РљС–Р»СЊРєС–СЃС‚СЊ Р·РЅР°Р№РґРµРЅРёС… СЃРµРєСЂРµС‚С–РІ
     public int secretsRequiredForEvacuation = 3;
 
     private void Awake()
     {
         if (Instance != null && Instance != this)
         {
-            Debug.LogWarning("Дублікат GameManager виявлено та знищено.");
+            Debug.LogWarning("Р†РЅСЃС‚Р°РЅСЃ GameManager РІР¶Рµ С–СЃРЅСѓС” РЅР° СЃС†РµРЅС–.");
             Destroy(gameObject);
             return;
         }
@@ -42,20 +42,13 @@ public class GameManager : MonoBehaviour
 
     public void StartGame()
     {
-        if (shopInstance != null)
-        {
-            Destroy(shopInstance.gameObject);
-            shopInstance = null;
-        }
+        // РћС‡РёС‰СѓС”РјРѕ СЃС‚Р°РЅ РїРѕРїРµСЂРµРґРЅСЊРѕС— РіСЂРё
+        CleanupGameState();
 
         if (Player.Instance == null)
         {
             Player.InitializeInstance();
         }
-
-        secretsFound = 0;
-        isRoundActive = false;
-        fullPath = new List<int>();
 
         if (menuController != null)
         {
@@ -63,7 +56,7 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            Debug.LogError("MenuController не призначений у GameManager.");
+            Debug.LogError("MenuController РЅРµ РїСЂРёР·РЅР°С‡РµРЅРёР№ РІ GameManager.");
             return;
         }
 
@@ -72,6 +65,45 @@ public class GameManager : MonoBehaviour
         LoadShop();
         LoadRandomLocation();
         menuController.GameShop.SetActive(true);
+    }
+
+    private void CleanupGameState()
+    {
+        Debug.Log("РћС‡РёС‰РµРЅРЅСЏ СЃС‚Р°РЅСѓ РіСЂРё...");
+
+        // Р—СѓРїРёРЅСЏС”РјРѕ С‚Р° РѕС‡РёС‰СѓС”РјРѕ coroutine
+        if (pathTraversalCoroutine != null)
+        {
+            StopCoroutine(pathTraversalCoroutine);
+            pathTraversalCoroutine = null;
+        }
+
+        // Р’РёРґР°Р»СЏС”РјРѕ РјР°РіР°Р·РёРЅ
+        if (shopInstance != null)
+        {
+            Destroy(shopInstance.gameObject);
+            shopInstance = null;
+        }
+
+        // РћС‡РёС‰СѓС”РјРѕ Р»РѕРєР°С†С–СЋ
+        currentLocation = null;
+
+        // РћС‡РёС‰СѓС”РјРѕ С€Р»СЏС…
+        if (fullPath == null)
+        {
+            fullPath = new List<int>();
+        }
+        else
+        {
+            fullPath.Clear();
+        }
+
+        // РЎРєРёРґР°С”РјРѕ Р»С–С‡РёР»СЊРЅРёРєРё
+        secretsFound = 0;
+        isRoundActive = false;
+        timeRemaining = 0;
+
+        Debug.Log("РЎС‚Р°РЅ РіСЂРё РѕС‡РёС‰РµРЅРѕ.");
     }
 
     private void LoadShop()
@@ -83,11 +115,11 @@ public class GameManager : MonoBehaviour
 
             if (shopInstance == null)
             {
-                Debug.LogError("Не вдалося знайти компонент Shop на префабі.");
+                Debug.LogError("РќРµ РІРґР°Р»РѕСЃСЏ Р·РЅР°Р№С‚Рё РєРѕРјРїРѕРЅРµРЅС‚ Shop РЅР° РѕР±'С”РєС‚С–.");
             }
             else
             {
-                Debug.Log("Магазин завантажено.");
+                Debug.Log("РњР°РіР°Р·РёРЅ С–РЅС–С†С–Р°Р»С–Р·РѕРІР°РЅРѕ.");
                 shopInstance.UpdateAvailableItems();
             }
         }
@@ -100,11 +132,11 @@ public class GameManager : MonoBehaviour
         if (locations.Length > 0)
         {
             currentLocation = locations[Random.Range(0, locations.Length)];
-            Debug.Log("Випадкова локація завантажена: " + currentLocation.locationName);
+            Debug.Log("Р’РёРїР°РґРєРѕРІР° Р»РѕРєР°С†С–СЏ Р·Р°РІР°РЅС‚Р°Р¶РµРЅР°: " + currentLocation.locationName);
         }
         else
         {
-            Debug.LogWarning("Не вдалося знайти жодної локації в Resources/Locations.");
+            Debug.LogWarning("РќРµ РІРґР°Р»РѕСЃСЏ Р·РЅР°Р№С‚Рё Р¶РѕРґРЅРѕС— Р»РѕРєР°С†С–С— РІ Resources/Locations.");
         }
     }
 
@@ -112,16 +144,14 @@ public class GameManager : MonoBehaviour
     {
         if (currentLocation == null)
         {
-            Debug.LogWarning("Локація ще не завантажена.");
+            Debug.LogWarning("Р›РѕРєР°С†С–СЏ С‰Рµ РЅРµ Р·Р°РІР°РЅС‚Р°Р¶РµРЅР°.");
         }
         return currentLocation;
     }
 
     public void RestartGame()
     {
-        if (shopInstance != null)
-            Destroy(shopInstance.gameObject);
-
+        Debug.Log("РџРµСЂРµР·Р°РїСѓСЃРє РіСЂРё...");
         StartGame();
     }
 
@@ -129,93 +159,94 @@ public class GameManager : MonoBehaviour
     {
         if (menuController == null)
         {
-            Debug.LogError("MenuController не призначений у GameManager.");
+            Debug.LogError("MenuController РЅРµ РїСЂРёР·РЅР°С‡РµРЅРёР№ РІ GameManager.");
             return;
         }
 
-        // Створюємо або очищаємо UnityEvent
+        // РЎС‚РІРѕСЂСЋС”РјРѕ РЅРѕРІСѓ РїРѕРґС–СЋ UnityEvent
         UnityEvent onYesEvent = new UnityEvent();
-        onYesEvent.RemoveAllListeners(); // Очищаємо слухачів перед додаванням нових
+        onYesEvent.RemoveAllListeners(); // РћС‡РёС‰Р°С”РјРѕ РјРѕР¶Р»РёРІРёС… СЃС‚Р°СЂРёС… СЃР»СѓС…Р°С‡С–РІ
 
-        // Додаємо слухача для початку раунду
+        // Р”РѕРґР°С”РјРѕ РѕР±СЂРѕР±РЅРёРє РґР»СЏ РєРЅРѕРїРєРё С‚Р°Рє
         onYesEvent.AddListener(StartRound);
 
-        // Викликаємо метод MenuController для ініціалізації ConfirmationUI
+        // Р’РёРєР»РёРєР°С”РјРѕ РјРµС‚РѕРґ MenuController РґР»СЏ РІС–РґРѕР±СЂР°Р¶РµРЅРЅСЏ ConfirmationUI
         menuController.ShowConfirmation(
             new List<UnityEvent> { onYesEvent },
-            new List<UnityEvent>(), // Пустий список для кнопки "Ні"
+            new List<UnityEvent>(), // РџРѕСЂРѕР¶РЅС–Р№ СЃРїРёСЃРѕРє РґР»СЏ РєРЅРѕРїРєРё "РќС–"
             "Are you ready to start the exploration?"
         );
     }
 
     public void StartRound()
     {
-        Debug.Log("Раунд розпочато!");
+        Debug.Log("Р Р°СѓРЅРґ Р·Р°РїСѓС‰РµРЅРѕ!");
         if (currentLocation == null)
         {
-            Debug.LogError("Неможливо розпочати раунд: локація не завантажена.");
+            Debug.LogError("РќРµРјРѕР¶Р»РёРІРѕ СЂРѕР·РїРѕС‡Р°С‚Рё СЂР°СѓРЅРґ: Р»РѕРєР°С†С–СЏ РЅРµ Р·Р°РІР°РЅС‚Р°Р¶РµРЅР°.");
             return;
         }
 
-        // Визначаємо рівень гравця (за замовчуванням 0, якщо такого поля немає)
+        // РћС‚СЂРёРјСѓС”РјРѕ С–РЅРґРµРєСЃ РіСЂР°РІС†СЏ (С–Р· Р·Р°Р±РµР·РїРµС‡РµРЅРЅСЏРј 0, СЏРєС‰Рѕ СЂС–РІРµРЅСЊ РЅРёР¶С‡Рµ РѕРґРЅРѕ)
         int playerLevel = Mathf.Clamp(Player.Instance.Level - 1, 0, currentLocation.travelTimes.Length - 1);
 
-        // Встановлюємо тривалість раунду з `travelTimes`
+        // Р’СЃС‚Р°РЅРѕРІР»СЋС”РјРѕ Р·Р°Р»РёС€РєРѕРІРёР№ С‚Р°Р№РјРµСЂ Р· `travelTimes`
         timeRemaining = currentLocation.travelTimes[playerLevel];
 
         isRoundActive = true;
         menuController.GameShop.SetActive(false);
         menuController.GameLocation.SetActive(true);
 
-        // Обчислюємо навички, що активуються при вході на тайл
+        // Р РѕР·СЂР°С…РѕРІСѓС”РјРѕ РЅР°РІРёС‡РєРё, С‰Рѕ Р°РєС‚РёРІСѓСЋС‚СЊСЃСЏ РїСЂРё РІС…РѕРґС– РЅР° С‚Р°Р№Р»
         Player.Instance.CalculateTileEnterSkills();
 
-        // Обчислюємо навички, що активуються при отриманні стека ефекту
+        // Р РѕР·СЂР°С…РѕРІСѓС”РјРѕ РЅР°РІРёС‡РєРё, С‰Рѕ Р°РєС‚РёРІСѓСЋС‚СЊСЃСЏ РїСЂРё РѕС‚СЂРёРјР°РЅРЅС– СЃС‚Р°РєСѓ СЃС‚Р°С‚СѓСЃСѓ
         Player.Instance.CalculateGetPlayerEffectStacksSkills();
 
-        // Викликаємо вибір шляху через ShowPathSelection
+        // РџРѕРєР°Р·СѓС”РјРѕ РІРёР±С–СЂ С€Р»СЏС…Сѓ С‡РµСЂРµР· ShowPathSelection
         ShowPathSelection();
     }
 
     private void ShowPathSelection()
     {
-        // Отримуємо два випадкових шляхи через метод у Location
+        // РћС‚СЂРёРјСѓС”РјРѕ РґРІР° РІРёРїР°РґРєРѕРІРёС… С€Р»СЏС…Рё С‡РµСЂРµР· РјРµС‚РѕРґ Сѓ Location
         var randomPaths = currentLocation.GetTwoRandomPaths();
 
         if (randomPaths == null || randomPaths.Count < 2)
         {
-            Debug.LogError("Не вдалося отримати два випадкових шляхи.");
+            Debug.LogError("РќРµ РІРґР°Р»РѕСЃСЏ РѕС‚СЂРёРјР°С‚Рё РґРІР° РІРёРїР°РґРєРѕРІРёС… С€Р»СЏС…Рё.");
             return;
         }
 
-        // Налаштовуємо дії для першого шляху
+        // РќР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ РґС–Р№ РґР»СЏ РїРµСЂС€РѕРіРѕ С€Р»СЏС…Сѓ
         var firstPathActions = new List<UnityEngine.Events.UnityEvent>();
         var firstAction = new UnityEngine.Events.UnityEvent();
-        firstAction.AddListener(() => OnPathChosen(randomPaths[0])); // Передаємо перший шлях
+        firstAction.AddListener(() => OnPathChosen(randomPaths[0])); // РџРµСЂРµРґР°С”РјРѕ РїРµСЂС€РёР№ С€Р»СЏС…
         firstPathActions.Add(firstAction);
 
-        // Налаштовуємо дії для другого шляху
+        // РќР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ РґС–Р№ РґР»СЏ РґСЂСѓРіРѕРіРѕ С€Р»СЏС…Сѓ
         var secondPathActions = new List<UnityEngine.Events.UnityEvent>();
         var secondAction = new UnityEngine.Events.UnityEvent();
-        secondAction.AddListener(() => OnPathChosen(randomPaths[1])); // Передаємо другий шлях
+        secondAction.AddListener(() => OnPathChosen(randomPaths[1])); // РџРµСЂРµРґР°С”РјРѕ РґСЂСѓРіРёР№ С€Р»СЏС…
         secondPathActions.Add(secondAction);
         menuController.LocationUI.HideAll();
-        // Показуємо UI для вибору шляхів
+        // РџРѕРєР°Р·Р°С‚Рё UI РґР»СЏ РІРёР±РѕСЂСѓ С€Р»СЏС…Сѓ
         menuController.LocationUI.ShowPathUI(randomPaths[0].pathSteps, randomPaths[1].pathSteps, firstPathActions, secondPathActions);
     }
 
     private void OnPathChosen(Path chosenPath)
     {
-        // Додаємо обраний шлях до загального маршруту
+        // Р”РѕРґР°С”РјРѕ РѕР±СЂР°РЅРёР№ С€Р»СЏС… РґРѕ Р·Р°РіР°Р»СЊРЅРѕРіРѕ РїСЂРѕС…РѕРґСѓ
         fullPath.AddRange(chosenPath.pathSteps);
 
-        // Закриваємо UI
+        // РџСЂРёС…РѕРІСѓС”РјРѕ UI
         menuController.LocationUI.HideAll();
 
-        // Розпочинаємо проходження обраного шляху
+        // Р—СѓРїРёРЅСЏС”РјРѕСЃСЏ РїРѕРїРµСЂРµРґРЅСЊРѕС— РєРѕСЂСѓС‚РёРЅРё С€Р»СЏС…Сѓ
         if (pathTraversalCoroutine != null)
         {
             StopCoroutine(pathTraversalCoroutine);
+            pathTraversalCoroutine = null;
         }
         pathTraversalCoroutine = StartCoroutine(TraversePath(chosenPath.pathSteps));
     }
@@ -224,15 +255,15 @@ public class GameManager : MonoBehaviour
     {
         for (int i = 0; i < pathStepIds.Length; i++)
         {
-            // Отримуємо поточний тайл за його ID
+            // РћС‚СЂРёРјСѓС”РјРѕ РїРѕС‚РѕС‡РЅРёР№ С‚Р°Р№Р» Р·Р° Р№РѕРіРѕ ID
             Tile currentTile = TileManager.Instance.GetTileById(pathStepIds[i]);
             if (currentTile == null)
             {
-                Debug.LogWarning($"Тайл із ID {pathStepIds[i]} не знайдено. Пропущено.");
+                Debug.LogWarning($"РўР°Р№Р» Р·Р° ID {pathStepIds[i]} РЅРµ Р·РЅР°Р№РґРµРЅРѕ. РџСЂРѕРїСѓСЃРєР°С”РјРѕ.");
                 continue;
             }
 
-            // Активація навичок предметів при вході на тайл
+            // РћС‚СЂРёРјСѓС”РјРѕ РїРѕС‡Р°С‚РєРѕРІРµ Р·РЅР°С‡РµРЅРЅСЏ РґР»СЏ С‡Р°СЃСѓ РЅР° С‚Р°Р№Р»
             float modifiedTravelTime = currentTile.travelTime;
             foreach (var skill in Player.Instance.GetTileEnterSkills())
             {
@@ -242,35 +273,35 @@ public class GameManager : MonoBehaviour
                 }
             }
 
-            // Отримуємо спрайти для трьох тайлів
+            // РћС‚СЂРёРјСѓС”РјРѕ СЃРїСЂР°Р№С‚Рё РґР»СЏ СЃС‚Р°РЅСѓ СЂСѓС…Сѓ
             Sprite previousTileSprite = i > 0 ? TileManager.Instance.GetTileById(pathStepIds[i - 1]).sprite : null;
             Sprite currentTileSprite = currentTile.sprite;
             Sprite nextTileSprite = i < pathStepIds.Length - 1 ? TileManager.Instance.GetTileById(pathStepIds[i + 1]).sprite : null;
 
             float timeSpent = 0f;
-            float updateInterval = 0.1f; // Інтервал оновлення (10 разів на секунду)
+            float updateInterval = 0.1f; // Р†РЅС‚РµСЂРІР°Р» РѕРЅРѕРІР»РµРЅРЅСЏ (10 СЂР°Р·С–РІ РЅР° СЃРµРєСѓРЅРґСѓ)
 
-            // Відображаємо початковий стан прогресу
+            // Р’С–РґРѕР±СЂР°Р¶Р°С”РјРѕ РїРѕС‡Р°С‚РєРѕРІРёР№ СЃС‚Р°РЅ РїРѕРґРѕСЂРѕР¶С–
             menuController.LocationUI.ShowRunUI(previousTileSprite, currentTileSprite, nextTileSprite, 0f);
 
-            // Починаємо проходження тайла
+            // Р¦РёРєР» РїС–РґСЂР°С…СѓРІР°РЅРЅСЏ С‡Р°СЃСѓ
             while (timeSpent < modifiedTravelTime)
             {
-                // Перевіряємо, чи гравець повинен зупинитися
+                // РџРµСЂРµРІС–СЂСЏС”РјРѕ, С‡Рё РїРѕС‚СЂС–Р±РЅРѕ РіСЂР°РІС†СЋ Р·СѓРїРёРЅРёС‚РёСЃСЏ
                 if (Player.Instance.ShouldStop())
                 {
-                    Debug.Log("Гравець зупинений на 3 секунди.");
-                    yield return new WaitForSeconds(3f); // Зупиняємо гравця на 3 секунди
+                    Debug.Log("Р“СЂР°РІРµС†СЊ Р·СѓРїРёРЅРёРІСЃСЏ РЅР° 3 СЃРµРєСѓРЅРґРё.");
+                    yield return new WaitForSeconds(3f); // Р—СѓРїРёРЅСЏС”РјРѕ РіСЂР°РІС†СЏ РЅР° 3 СЃРµРєСѓРЅРґРё
                 }
 
-                yield return new WaitForSeconds(updateInterval); // Чекаємо 0.1 секунди
-                timeSpent += updateInterval * Player.Instance.GetSpeedModifier(); // Застосовуємо модифікатор швидкості
+                yield return new WaitForSeconds(updateInterval); // Р§РµРєР°С”РјРѕ 0.1 СЃРµРєСѓРЅРґРё
+                timeSpent += updateInterval * Player.Instance.GetSpeedModifier(); // Р—Р°СЃС‚РѕСЃРѕРІСѓС”РјРѕ РјРѕРґРёС„С–РєР°С‚РѕСЂ С€РІРёРґРєРѕСЃС‚С–
 
-                // Оновлюємо прогрес у LocationUI
+                // РћРЅРѕРІР»СЋС”РјРѕ РїСЂРѕРіСЂРµСЃ Сѓ LocationUI
                 float progress = Mathf.Clamp01(timeSpent / modifiedTravelTime);
                 menuController.LocationUI.ShowRunUI(previousTileSprite, currentTileSprite, nextTileSprite, progress);
 
-                // Додаємо негативний ефект, якщо він є, та інтервал проходження збігається
+                // Р Р°РЅС–С€Рµ Р·Р°СЃС‚РѕСЃСѓРІР°РЅРЅСЏ РµС„РµРєС‚С–РІ, СЏРєС‰Рѕ С†Рµ С”, РїРѕ Р·Р°РІРµСЂС€РµРЅРЅС– РїРѕРґРѕСЂРѕР¶С– С‚Р°Р№Р»РѕРј
                 if (currentTile.negativeEffect > 0)
                 {
                     int effectInterval = Mathf.FloorToInt(timeSpent / modifiedTravelTime);
@@ -280,19 +311,19 @@ public class GameManager : MonoBehaviour
                     }
                 }
 
-                Debug.Log($"Прогрес на тайлі {currentTile.tileName}: {progress * 100}%");
-                Debug.Log($"Поточні ефекти: {Player.Instance.GetActiveStatuses()}");
+                Debug.Log($"РџСЂРѕРіСЂРµСЃ РЅР° С‚Р°Р№Р»С– {currentTile.tileName}: {progress * 100}%");
+                Debug.Log($"РџРѕС‚РѕС‡РЅС– СЃС‚Р°С‚СѓСЃРё: {Player.Instance.GetActiveStatuses()}");
             }
 
-            Debug.Log($"Гравець завершив тайл {currentTile.tileName} (ID: {pathStepIds[i]})");
+            Debug.Log($"Р“СЂР°РІРµС†СЊ СѓСЃРїС–С€РЅРѕ РїСЂРѕР№С€РѕРІ С‚Р°Р№Р» {currentTile.tileName} (ID: {pathStepIds[i]})");
         }
 
-        // Закриваємо RunUI після завершення шляху
+        // РџСЂРёС…РѕРІСѓС”РјРѕ RunUI РїС–СЃР»СЏ Р·Р°РІРµСЂС€РµРЅРЅСЏ С€Р»СЏС…Сѓ
         menuController.LocationUI.HideAll();
 
-        Debug.Log("Гравець завершив обраний шлях.");
+        Debug.Log("Р“СЂР°РІРµС†СЊ Р·Р°РІРµСЂС€РёРІ РїСЂРѕС…РѕРґР¶РµРЅРЅСЏ С€Р»СЏС…Сѓ.");
 
-        // Вибір випадкової події з поточної локації
+        // РЇРєС‰Рѕ РґРѕСЃС‚СѓРїРЅС– РїРѕРґС–С— Сѓ РїРѕС‚РѕС‡РЅС–Р№ Р»РѕРєР°С†С–С—
         if (currentLocation.events.Count > 0)
         {
             LocationEvent randomEvent = currentLocation.events[UnityEngine.Random.Range(0, currentLocation.events.Count)];
@@ -300,9 +331,9 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("У поточній локації немає доступних подій.");
+            Debug.LogWarning("РЈ РїРѕС‚РѕС‡РЅС–Р№ Р»РѕРєР°С†С–С— РЅРµРјР°С” РґРѕСЃС‚СѓРїРЅРёС… РїРѕРґС–Р№.");
         }
-        // Логіка після завершення проходження шляху
+        // РЇРєС‰Рѕ РїС–СЃР»СЏ Р·Р°РІРµСЂС€РµРЅРЅСЏ РїСЂРѕРґРѕРІР¶СѓС”С‚СЊСЃСЏ СЂР°СѓРЅРґ
     }
 
     private float ActivateSkill(Skill skill, Tile currentTile, float modifiedTravelTime)
@@ -313,16 +344,16 @@ public class GameManager : MonoBehaviour
                 if (UnityEngine.Random.Range(0, 100) < skill.EffectValue)
                 {
                     Player.Instance.RemoveStatus(skill.EffectValueAdditional);
-                    Debug.Log($"Ефект {skill.EffectDescription} активовано: видалено стек ефекту {skill.EffectValueAdditional}");
+                    Debug.Log($"РќР°РІРёРє {skill.EffectDescription} Р°РєС‚РёРІРѕРІР°РЅРёР№: Р·РЅС–РјР°С”РјРѕ СЃС‚Р°Рє СЃС‚Р°С‚СѓСЃР° {skill.EffectValueAdditional}");
                 }
                 break;
 
             case Effect.AbbreviatedPassageOfTile:
-                // Скорочення часу проходження тайла
+                // Р—РјРµРЅС€РµРЅРЅСЏ С‡Р°СЃСѓ РїСЂРѕС…РѕРґР¶РµРЅРЅСЏ С‚Р°Р№Р»Сѓ
                 if (skill.EffectValue > 0)
                 {
                     modifiedTravelTime /= skill.EffectValue;
-                    Debug.Log($"Ефект {skill.EffectDescription} активовано: час проходження тайла скорочено до {modifiedTravelTime} секунд.");
+                    Debug.Log($"РќР°РІРёРє {skill.EffectDescription} Р°РєС‚РёРІРѕРІР°РЅРёР№: С‡Р°СЃ РїСЂРѕС…РѕРґР¶РµРЅРЅСЏ С‚Р°Р№Р»Сѓ Р·РјРµРЅС€РµРЅРѕ РґРѕ {modifiedTravelTime} СЃРµРєСѓРЅРґ.");
                 }
                 break;
 
@@ -330,14 +361,14 @@ public class GameManager : MonoBehaviour
                 if (UnityEngine.Random.Range(0, 100) < skill.EffectValue)
                 {
                     Player.Instance.ApplyStatus(skill.EffectValueAdditional);
-                    Debug.Log($"Ефект {skill.EffectDescription} активовано: додано стек ефекту {skill.EffectValueAdditional}");
+                    Debug.Log($"РќР°РІРёРє {skill.EffectDescription} Р°РєС‚РёРІРѕРІР°РЅРёР№: РґРѕРґР°РЅРѕ СЃС‚Р°Рє СЃС‚Р°С‚СѓСЃР° {skill.EffectValueAdditional}");
                 }
                 break;
         }
 
         if (skill.OneTimeUse)
         {
-            // Логіка для видалення одноразової навички
+            // Р›РѕРіС–РєР° РґР»СЏ РІРёРґР°Р»РµРЅРЅСЏ РѕРґРЅРѕСЂР°Р·РѕРІРѕРіРѕ РїСЂРµРґРјРµС‚Р°
         }
 
         return modifiedTravelTime;
@@ -345,53 +376,53 @@ public class GameManager : MonoBehaviour
 
     private void ShowLocationEvent(LocationEvent locationEvent)
     {
-        // Формуємо списки дій для події
+        // Р“РѕС‚СѓС”РјРѕ СЃРїРёСЃРєРё РґС–Р№ РґР»СЏ РїРѕРґС–С—
         List<UnityEvent> firstActions = new List<UnityEvent>();
         List<UnityEvent> secondActions = new List<UnityEvent>();
 
-        // Перший варіант: Гравець бере участь у події
+        // РџРµСЂС€Р° РєРЅРѕРїРєР°: РіСЂР°РІРµС†СЊ Р±РµСЂРµ СѓС‡Р°СЃС‚СЊ Сѓ РїРѕРґС–С—
         UnityEvent participateAction = new UnityEvent();
         participateAction.AddListener(() =>
         {
             if (UnityEngine.Random.Range(0, 100) < locationEvent.successChance)
             {
-                // Успіх: отримати нагороду
+                // РЈСЃРїС–С…: РѕС‚СЂРёРјР°РЅРЅСЏ РЅР°РіРѕСЂРѕРґРё
                 EventOutcome reward = locationEvent.GetRandomReward();
                 ProcessEventOutcome(reward);
-                Debug.Log($"Гравець успішно виконав подію '{locationEvent.eventName}': {reward.description}");
+                Debug.Log($"Р“СЂР°РІРµС†СЊ СѓСЃРїС–С€РЅРѕ Р·Р°РІРµСЂС€РёРІ РїРѕРґС–СЋ '{locationEvent.eventName}': {reward.description}");
             }
             else
             {
-                // Провал: отримати покарання
+                // РќРµРІРґР°С‡Р°: РѕС‚СЂРёРјР°РЅРЅСЏ РїРѕРєР°СЂР°РЅРЅСЏ
                 EventOutcome penalty = locationEvent.GetRandomPenalty();
                 ProcessEventOutcome(penalty);
-                Debug.Log($"Гравець провалив подію '{locationEvent.eventName}': {penalty.description}");
+                Debug.Log($"Р“СЂР°РІРµС†СЊ РїСЂРѕРІР°Р»РёРІ РїРѕРґС–СЋ '{locationEvent.eventName}': {penalty.description}");
             }
         });
         firstActions.Add(participateAction);
 
-        // Другий варіант: Гравець пропускає подію
+        // Р”СЂСѓРіР° РєРЅРѕРїРєР°: РіСЂР°РІРµС†СЊ РїСЂРѕРїСѓСЃРєР°С” РїРѕРґС–СЋ
         UnityEvent skipAction = new UnityEvent();
         skipAction.AddListener(() =>
         {
-            Debug.Log($"Гравець пропустив подію '{locationEvent.eventName}'.");
+            Debug.Log($"Р“СЂР°РІРµС†СЊ РїСЂРѕРїСѓСЃС‚РёРІ РїРѕРґС–СЋ '{locationEvent.eventName}'.");
             ShowPathSelection();
         });
         secondActions.Add(skipAction);
 
-        // Відображаємо UI з подією
+        // Р’С–РґРѕР±СЂР°Р¶Р°С”РјРѕ UI Р· РїРѕРґС–С”СЋ
         menuController.LocationUI.ShowActionChoseUI(locationEvent, firstActions, secondActions);
 
-        // Логи для відладки
-        Debug.Log($"Подія '{locationEvent.eventName}' показана гравцеві.");
-        Debug.Log($"Опис події: {locationEvent.description}");
+        // Р›РѕРіРё РґР»СЏ РІС–РґР»Р°РґРєРё
+        Debug.Log($"РџРѕРґС–СЏ '{locationEvent.eventName}' РїРѕРєР°Р·Р°РЅР° РіСЂР°РІС†СЋ.");
+        Debug.Log($"РћРїРёСЃ РїРѕРґС–С—: {locationEvent.description}");
     }
 
     public void CheckEvacuationAvailability()
     {
         if (secretsFound >= secretsRequiredForEvacuation)
         {
-            Debug.Log("Відкрито можливість евакуації!");
+            Debug.Log("Р’С–РґРєСЂРёС‚Рѕ РјРѕР¶Р»РёРІС–СЃС‚СЊ РµРІР°РєСѓР°С†С–С—!");
             EndRound();
         }
     }
@@ -459,20 +490,20 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Метод-заглушка для предмета
+    // РњРµС‚РѕРґ-Р·Р°РїРѕРІРЅСЋРІР°С‡ РґР»СЏ РїСЂРµРґРјРµС‚С–РІ
     private void ShowItemRewardPlaceholder(Item itemReward)
     {
-        Debug.Log($"Тут буде показ UI для предмета: {itemReward.Name}.");
+        Debug.Log($"РўСѓС‚ Р±СѓРґРµ РїС–Р·РЅРѕ UI РґР»СЏ РїСЂРµРґРјРµС‚Р°: {itemReward.Name}.");
 
         menuController.LocationUI.HideAll();
-        ShowPathSelection(); // Повернення до вибору шляху
+        ShowPathSelection(); // РџРѕРІРµСЂС‚Р°С”РјРѕ РґРѕ РІРёР±РѕСЂСѓ С€Р»СЏС…Сѓ
     }
 
     private void ApplyNegativeEffect(int effectValue)
     {
-        Debug.Log($"Гравець отримує негативний ефект: {effectValue}");
-        Player.Instance.ApplyStatus(effectValue); // Логіка в класі `Player`
-        Debug.Log($"Поточні ефекти: {Player.Instance.GetActiveStatuses()}");
+        Debug.Log($"Р“СЂР°РІРµС†СЊ РѕС‚СЂРёРјСѓС” РЅРµРіР°С‚РёРІРЅРёР№ РµС„РµРєС‚: {effectValue}");
+        Player.Instance.ApplyStatus(effectValue); // РњРµС‚РѕРґ Сѓ РєР»Р°СЃС– `Player`
+        Debug.Log($"РџРѕС‚РѕС‡РЅС– СЃС‚Р°С‚СѓСЃРё: {Player.Instance.GetActiveStatuses()}");
         UpdatePlayerStatusUI();
     }
 
@@ -511,27 +542,26 @@ public class GameManager : MonoBehaviour
 
     private void EndRound()
     {
-        Debug.Log("Раунд завершено!");
+        Debug.Log("Р Р°СѓРЅРґ Р·Р°РІРµСЂС€РµРЅРѕ!");
+        
+        // Р—СѓРїРёРЅСЏС”РјРѕ coroutine СЏРєС‰Рѕ РІС–РЅ Р°РєС‚РёРІРЅРёР№
+        if (pathTraversalCoroutine != null)
+        {
+            StopCoroutine(pathTraversalCoroutine);
+            pathTraversalCoroutine = null;
+        }
+
         isRoundActive = false;
 
         if (secretsFound >= secretsRequiredForEvacuation)
         {
-            StopCoroutine(pathTraversalCoroutine);
             menuController.ShowWinScreen();
-            Debug.Log("Гра завершена! Ви знайшли всі секрети.");
-            // Тут можна додати логіку відкриття евакуації
+            Debug.Log("Р“СЂСѓ РІРёРіСЂР°РЅРѕ! Р’Рё Р·РґС–Р№СЃРЅРёР»Рё РµРІР°РєСѓР°С†С–СЋ.");
         }
         else if (timeRemaining <= 0)
         {
-            StopCoroutine(pathTraversalCoroutine);
             menuController.ShowLoseScreen();
-            Debug.Log("Час вийшов! Гру завершено.");
-            // Тут можна додати логіку програшу або іншого фіналу
+            Debug.Log("Р“СЂСѓ РїСЂРѕРіСЂР°РЅРѕ! Р§Р°СЃ Р·Р°РІРµСЂС€РёРІСЃСЏ.");
         }
-
-        // Зупинка гри або перехід до іншого стану
     }
 }
-
-
-

@@ -5,9 +5,9 @@ using System;
 [Serializable]
 public class EventOutcome
 {
-    public string description;                   // Опис нагороди або покарання
+    public string description;                   // РћРїРёСЃ СЂРµР·СѓР»СЊС‚Р°С‚Сѓ РґР»СЏ РєРѕСЂРёСЃС‚СѓРІР°С‡Р°
     [Range(0, 100)]
-    public int chance;                           // Шанс на випадіння (у відсотках)
+    public int chance;                           // РЁР°РЅСЃ РЅР° СЂРµР·СѓР»СЊС‚Р°С‚ (Сѓ РІС–РґСЃРѕС‚РєР°С…)
 
     public enum OutcomeType
     {
@@ -18,10 +18,10 @@ public class EventOutcome
         TimeLose
     }
 
-    public OutcomeType outcomeType;              // Тип ефекту
+    public OutcomeType outcomeType;              // РўРёРї РЅР°СЃР»С–РґРєСѓ
     public int value;
     public int effectType;
-    public Item itemReward;                      // Предмет у разі нагороди (опціонально)
+    public Item itemReward;                      // РџСЂРµРґРјРµС‚ Сѓ СЂР°Р·С– РЅР°РіРѕСЂРѕРґРё (РЅРµРѕР±РѕРІ'СЏР·РєРѕРІРѕ)
 
     public EventOutcome(string description, int chance, OutcomeType outcomeType, int value, Item item = null, int effectType = 0)
     {
@@ -37,30 +37,30 @@ public class EventOutcome
 [CreateAssetMenu(fileName = "NewLocationEvent", menuName = "Location Event")]
 public class LocationEvent : ScriptableObject
 {
-    public string eventName;                           // Назва події
+    public string eventName;                           // РќР°Р·РІР° РїРѕРґС–С—
     [TextArea]
-    public string description;                         // Опис події
-    public Sprite spriteOriginal;                              // Спрайт для візуального відображення події
-    public Sprite spriteAlter;                              // Спрайт для візуального відображення події
+    public string description;                         // РћРїРёСЃ РїРѕРґС–С—
+    public Sprite spriteOriginal;                      // РЎРїСЂР°Р№С‚ РґР»СЏ РІС–РґРѕР±СЂР°Р¶РµРЅРЅСЏ РІС–Р·СѓР°Р»СЊРЅРѕС— РїРѕРґС–С—
+    public Sprite spriteAlter;                         // РЎРїСЂР°Р№С‚ РґР»СЏ РІС–РґРѕР±СЂР°Р¶РµРЅРЅСЏ Р°Р»СЊС‚РµСЂРЅР°С‚РёРІРЅРѕС— РїРѕРґС–С—
     [Range(0, 100)]
-    public int successChance;                          // Базовий шанс на успіх у відсотках (0-100)
+    public int successChance;                          // Р’С–РґСЃРѕС‚РѕРє С€Р°РЅСЃСѓ РЅР° СѓСЃРїС–С… РІ С–РЅС‚РµСЂР°РєС†С–С— (0-100)
 
-    public List<EventOutcome> rewards;                 // Список можливих нагород за успіх
-    public List<EventOutcome> penalties;               // Список можливих покарань за провал
+    public List<EventOutcome> rewards;                 // РЎРїРёСЃРѕРє РјРѕР¶Р»РёРІРёС… РЅР°РіРѕСЂРѕРґ Сѓ СЂР°Р·С– СѓСЃРїС–С…Сѓ
+    public List<EventOutcome> penalties;               // РЎРїРёСЃРѕРє РјРѕР¶Р»РёРІРёС… РїРѕРєР°СЂР°РЅСЊ Сѓ СЂР°Р·С– РїСЂРѕРІР°Р»Сѓ
 
-    // Метод для отримання випадкової нагороди
+    // РњРµС‚РѕРґ РґР»СЏ РѕС‚СЂРёРјР°РЅРЅСЏ РІРёРїР°РґРєРѕРІРѕС— РЅР°РіРѕСЂРѕРґРё
     public EventOutcome GetRandomReward()
     {
         return GetRandomOutcome(rewards);
     }
 
-    // Метод для отримання випадкового покарання
+    // РњРµС‚РѕРґ РґР»СЏ РѕС‚СЂРёРјР°РЅРЅСЏ РІРёРїР°РґРєРѕРІРѕРіРѕ РїРѕРєР°СЂР°РЅРЅСЏ
     public EventOutcome GetRandomPenalty()
     {
         return GetRandomOutcome(penalties);
     }
 
-    // Загальний метод для вибору випадкового ефекту
+    // Р”РѕРїРѕРјС–Р¶РЅРёР№ РјРµС‚РѕРґ РґР»СЏ РІРёР±РѕСЂСѓ РІРёРїР°РґРєРѕРІРѕРіРѕ РЅР°СЃР»С–РґРєСѓ
     private EventOutcome GetRandomOutcome(List<EventOutcome> outcomes)
     {
         int totalChance = 0;
@@ -76,6 +76,6 @@ public class LocationEvent : ScriptableObject
             if (randomValue < accumulatedChance)
                 return outcome;
         }
-        return null; // Повертає null, якщо список outcomes порожній або шанс не спрацьовує
+        return null; // РџРѕРІРµСЂС‚Р°С” null, СЏРєС‰Рѕ СЃРїРёСЃРѕРє outcomes РїРѕСЂРѕР¶РЅС–Р№ Р°Р±Рѕ С–РЅС€С– РїРѕРјРёР»РєРё
     }
 }

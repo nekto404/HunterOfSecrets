@@ -3,9 +3,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "NewTile", menuName = "Tile")]
 public class Tile : ScriptableObject
 {
-    public int id;                          // Унікальний ідентифікатор тайла
-    public string tileName;                 // Назва тайла
-    public Sprite sprite;                   // Спрайт для відображення
-    public float travelTime;                  // Час для проходження цього тайла
-    public int negativeEffect;              // Показник негативного ефекту тайла
+    public int id;                          // РЈРЅС–РєР°Р»СЊРЅРёР№ С–РґРµРЅС‚РёС„С–РєР°С‚РѕСЂ С‚Р°Р№Р»Сѓ
+    public string tileName;                 // РќР°Р·РІР° С‚Р°Р№Р»Сѓ
+    public Sprite sprite;                   // РЎРїСЂР°Р№С‚ РґР»СЏ РІС–РґРѕР±СЂР°Р¶РµРЅРЅСЏ
+    public float travelTime;                // Р§Р°СЃ РґР»СЏ РїСЂРѕС…РѕРґР¶РµРЅРЅСЏ С‡РµСЂРµР· С‚Р°Р№Р»
+    public int negativeEffect;              // Р—РЅР°С‡РµРЅРЅСЏ РЅРµРіР°С‚РёРІРЅРѕРіРѕ РµС„РµРєС‚Сѓ С‚Р°Р№Р»Сѓ
 }
