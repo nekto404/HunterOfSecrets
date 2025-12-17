@@ -1,0 +1,106 @@
+# Unity files
+*.meta text eol=lf
+*.cs text eol=lf diff=csharp
+*.cginc text eol=lf
+*.shader text eol=lf
+
+# Unity YAML
+*.mat text eol=lf
+*.anim text eol=lf
+*.unity text eol=lf
+*.prefab text eol=lf
+*.physicMaterial text eol=lf
+*.physicsMaterial2D text eol=lf
+*.asset text eol=lf
+*.controller text eol=lf
+*.overrideController text eol=lf
+*.renderTexture text eol=lf
+*.mask text eol=lf
+*.flare text eol=lf
+*.shadergraph text eol=lf
+*.shadersubgraph text eol=lf
+*.lighting text eol=lf
+*.giparams text eol=lf
+*.mixer text eol=lf
+*.brush text eol=lf
+*.terrainlayer text eol=lf
+*.signal text eol=lf
+*.spriteatlas text eol=lf
+*.playable text eol=lf
+*.scenetemplate text eol=lf
+
+# Unity config
+*.json text eol=lf
+*.inputactions text eol=lf
+
+# Documentation
+*.md text eol=lf
+*.txt text eol=lf
+
+# Image formats
+*.psd binary
+*.jpg binary
+*.png binary
+*.gif binary
+*.tga binary
+*.tif binary
+*.iff binary
+*.pict binary
+*.dds binary
+*.xcf binary
+*.exr binary
+
+# Audio formats
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.aiff binary
+*.aif binary
+*.mod binary
+*.it binary
+*.s3m binary
+*.xm binary
+
+# Video formats
+*.mov binary
+*.avi binary
+*.asf binary
+*.mpg binary
+*.mpeg binary
+*.mp4 binary
+*.flv binary
+*.ogv binary
+*.wmv binary
+
+# Fonts
+*.ttf binary
+*.otf binary
+*.dfont binary
+
+# 3D formats
+*.fbx binary
+*.obj binary
+*.max binary
+*.blend binary
+*.dae binary
+*.mb binary
+*.ma binary
+*.3ds binary
+*.dfx binary
+*.c4d binary
+*.lwo binary
+*.lwo2 binary
+*.abc binary
+*.3dm binary
+
+# Build
+*.dll binary
+*.pdb binary
+*.mdb binary
+
+# Packaging
+*.zip binary
+*.7z binary
+*.gz binary
+*.rar binary
+*.tar binary

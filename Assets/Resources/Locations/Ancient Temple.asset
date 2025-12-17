@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e161d67adb4243e4ebdfaf21da425894, type: 3}
+  m_Name: Ancient Temple
+  m_EditorClassIdentifier:
+  locationName: Ancient Temple
+  description: 'A sacred place of worship, now abandoned and overgrown with jungle
+    vines. Stone statues watch in eternal silence.'
+  locationSprite: {fileID: 660958469559324409, guid: b49b0ced75879b3448b4a52dfe1fd9e9, type: 3}
+  travelTimes: b400000030010000fe000000ea000000d6000000
+  events:
+  - {fileID: 11400000, guid: a895373d0b9c341429d9d39041c8193a, type: 2}
+  - {fileID: 11400000, guid: d8eec0b11358c3f42992550f18033fa1, type: 2}
+  - {fileID: 11400000, guid: adc97a0f88e7ba74b8ff5ad14318e770, type: 2}
+  paths:
+  - pathSteps: 0100000003000000030000000300000001000000
+  - pathSteps: 0100000001000000020000000200000001000000
+  - pathSteps: 0200000002000000030000000200000002000000
+  - pathSteps: 0200000003000000020000000300000002000000
+  - pathSteps: 0100000001000000040000000100000001000000
+  - pathSteps: 0300000003000000010000000300000003000000
+  - pathSteps: 0300000002000000020000000200000003000000
+  - pathSteps: 0100000004000000030000000400000001000000
+  - pathSteps: 0400000004000000040000000400000004000000

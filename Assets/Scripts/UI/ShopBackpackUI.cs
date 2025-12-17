@@ -5,40 +5,47 @@ public class ShopBackpackUI : BaseStorageUI
 {
     private void OnEnable()
     {
-        // Підписуємося на подію оновлення складу
+        // ПіпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         Player.Instance.Backpack.OnStorageUpdated += UpdateInventoryUI;
-        UpdateInventoryUI(); // Оновлюємо інтерфейс при активації
+        UpdateInventoryUI(); // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
     }
 
     private void OnDisable()
     {
-        // Відписуємося від події при вимкненні UI
+        // ВіпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅдії пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ UI
         Player.Instance.Backpack.OnStorageUpdated -= UpdateInventoryUI;
     }
     protected override List<Item> GetItems()
     {
-        // Повертає предмети з рюкзака гравця
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         return Player.Instance.Backpack.GetItems();
     }
 
     protected override int GetBackpackSize()
     {
-        // Повертає загальну ємність рюкзака
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         return Player.Instance.Backpack.Size;
     }
 
     protected override void OnItemAction(Item item)
     {
-        // Логіка продажу предмета
+        // РџРµСЂРµРІС–СЂСЏС”РјРѕ, С‡Рё РЅРµ РїСЂРѕС…РѕРґРёС‚СЊ РіСЂР°РІРµС†СЊ Р·Р°СЂР°Р· Р»РѕРєР°С†С–СЋ
+        if (GameManager.Instance != null && GameManager.Instance.GetTimeRemaining() > 0)
+        {
+            Debug.LogWarning("РќРµРјРѕР¶Р»РёРІРѕ РїСЂРѕРґР°С‚Рё РїСЂРµРґРјРµС‚ РїС–Рґ С‡Р°СЃ РїСЂРѕС…РѕРґР¶РµРЅРЅСЏ Р»РѕРєР°С†С–С—!");
+            return;
+        }
+
+        // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         if (Player.Instance.Backpack.RemoveItem(item))
         {
             Player.Instance.AddCoins(item.Price);
-            Debug.Log($"Предмет '{item.Name}' продано за {item.Price} монет. Новий баланс: {Player.Instance.Coins} монет.");
+            Debug.Log($"пїЅпїЅпїЅпїЅпїЅпїЅпїЅ '{item.Name}' пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ {item.Price} пїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ: {Player.Instance.Coins} пїЅпїЅпїЅпїЅпїЅ.");
             UpdateInventoryUI();
         }
         else
         {
-            Debug.LogWarning($"Не вдалося продати предмет '{item.Name}'.");
+            Debug.LogWarning($"пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ '{item.Name}'.");
         }
     }
 }
