@@ -4,16 +4,16 @@ using UnityEngine.UI;
 public class ShopUI : MonoBehaviour
 {
     [Header("Shop UI Points")]
-    public Transform[] shopPoints = new Transform[5]; // П'ять точок на канвасі
+    public Transform[] shopPoints = new Transform[5]; // пїЅ'пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 
     [Header("Prefabs")]
-    public GameObject itemUIPrefab;        // Префаб UI-елемента предмета
-    public GameObject refreshUIPrefab;     // Префаб для кнопки рефрешу
-    public GameObject upgradeUIPrefab;     // Префаб для кнопки покращення рюкзака
+    public GameObject itemUIPrefab;        // пїЅпїЅпїЅпїЅпїЅпїЅ UI-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+    public GameObject refreshUIPrefab;     // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+    public GameObject upgradeUIPrefab;     // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
     [Header("Static Images")]
-    public Sprite refreshIcon;             // Іконка для кнопки рефрешу
-    public Sprite upgradeIcon;             // Іконка для кнопки покращення рюкзака
+    public Sprite refreshIcon;             // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+    public Sprite upgradeIcon;             // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
     [SerializeField]
     private Shop shop;
@@ -38,23 +38,38 @@ public class ShopUI : MonoBehaviour
 
     public void UpdateShopUI()
     {
-        // Перевіряємо наявність магазину перед оновленням UI
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ UI
         if (shop == null)
         {
             Debug.LogWarning("Shop instance not found. Cannot update Shop UI.");
             return;
         }
 
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ tooltip пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ UI
+        if (ItemTooltip.Instance != null)
+        {
+            ItemTooltip.Instance.HideTooltip();
+        }
+
         ClearShopUI();
 
-        // Ініціалізація кнопки рефрешу
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         GameObject refreshUI = Instantiate(refreshUIPrefab, shopPoints[0]);
         Image refreshImage = refreshUI.GetComponentInChildren<Image>();
         refreshImage.sprite = refreshIcon;
         Button refreshButton = refreshUI.GetComponentInChildren<Button>();
         refreshButton.onClick.AddListener(() => RefreshShop());
 
-        // Ініціалізація UI-елементів для предметів магазину
+        // пїЅпїЅпїЅпїЅпїЅпїЅ tooltip пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        ShopActionTooltip refreshTooltip = refreshUI.AddComponent<ShopActionTooltip>();
+        refreshTooltip.Initialize("Refresh Shop", "Get 3 new random items", shop.refreshCost);
+        if (refreshButton != null)
+        {
+            ShopActionTooltip buttonRefreshTooltip = refreshButton.gameObject.AddComponent<ShopActionTooltip>();
+            buttonRefreshTooltip.Initialize("Refresh Shop", "Get 3 new random items", shop.refreshCost);
+        }
+
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ UI-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         for (int i = 0; i < 3; i++)
         {
             if (i < shop.availableItems.Count)
@@ -62,25 +77,45 @@ public class ShopUI : MonoBehaviour
                 Item item = shop.availableItems[i];
                 GameObject itemUI = Instantiate(itemUIPrefab, shopPoints[i + 1]);
 
-                // Масштабування ширини об'єкта за розміром предмета
+                // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ'пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
                 RectTransform itemRect = itemUI.GetComponent<RectTransform>();
                 float initialWidth = itemRect.sizeDelta.x;
                 itemRect.sizeDelta = new Vector2(initialWidth * item.Size, itemRect.sizeDelta.y);
 
                 Image itemImage = itemUI.GetComponentInChildren<Image>();
-                itemImage.sprite = item.Sprite; // Встановлюємо картинку з предмета
+                itemImage.sprite = item.Sprite; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
                 Button buyButton = itemUI.GetComponentInChildren<Button>();
                 buyButton.onClick.AddListener(() => BuyItem(item));
+
+                // пїЅпїЅпїЅпїЅпїЅпїЅ tooltip пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+                ItemUIHandler tooltipHandler = itemUI.AddComponent<ItemUIHandler>();
+                tooltipHandler.Initialize(item);
+
+                // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+                if (buyButton != null)
+                {
+                    ItemUIHandler buttonTooltipHandler = buyButton.gameObject.AddComponent<ItemUIHandler>();
+                    buttonTooltipHandler.Initialize(item);
+                }
             }
         }
 
-        // Ініціалізація кнопки покращення рюкзака
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         GameObject upgradeUI = Instantiate(upgradeUIPrefab, shopPoints[4]);
         Image upgradeImage = upgradeUI.GetComponentInChildren<Image>();
         upgradeImage.sprite = upgradeIcon;
         Button upgradeButton = upgradeUI.GetComponentInChildren<Button>();
         upgradeButton.onClick.AddListener(() => UpgradeBackpack());
+
+        // пїЅпїЅпїЅпїЅпїЅпїЅ tooltip пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        ShopActionTooltip upgradeTooltip = upgradeUI.AddComponent<ShopActionTooltip>();
+        upgradeTooltip.Initialize("Upgrade Backpack", "Increase capacity by 1", shop.backpackUpgradeCost);
+        if (upgradeButton != null)
+        {
+            ShopActionTooltip buttonUpgradeTooltip = upgradeButton.gameObject.AddComponent<ShopActionTooltip>();
+            buttonUpgradeTooltip.Initialize("Upgrade Backpack", "Increase capacity by 1", shop.backpackUpgradeCost);
+        }
     }
 
     private void ClearShopUI()

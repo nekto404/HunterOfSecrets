@@ -4,9 +4,9 @@ using UnityEngine.UI;
 
 public abstract class BaseStorageUI : MonoBehaviour
 {
-    public ScrollController scrollController;    // Компонент ScrollController для керування прокруткою
-    public GameObject itemPrefab;                // Префаб UI-елемента для предмета
-    public GameObject emptySlotPrefab;           // Префаб UI-елемента для порожнього слота
+    public ScrollController scrollController;    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ ScrollController пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+    public GameObject itemPrefab;                // пїЅпїЅпїЅпїЅпїЅпїЅ UI-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+    public GameObject emptySlotPrefab;           // пїЅпїЅпїЅпїЅпїЅпїЅ UI-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 
     protected List<GameObject> itemUIElements = new List<GameObject>();
 
@@ -22,69 +22,87 @@ public abstract class BaseStorageUI : MonoBehaviour
 
     public void UpdateInventoryUI()
     {
-        ClearInventoryUI();  // Очищаємо старі елементи
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ tooltip пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ UI
+        if (ItemTooltip.Instance != null)
+        {
+            ItemTooltip.Instance.HideTooltip();
+        }
 
-        List<Item> items = GetItems();  // Отримуємо всі предмети за допомогою методу GetItems()
+        ClearInventoryUI();  // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+
+        List<Item> items = GetItems();  // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ GetItems()
         int totalUsedCapacity = 0;
 
         foreach (var item in items)
         {
-            // Створюємо новий UI-елемент для предмета
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ UI-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             GameObject newItemUI = Instantiate(itemPrefab, scrollController.content);
 
 
-            // Встановлюємо спрайт предмета
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             var itemImage = newItemUI.transform.Find("ItemImage").GetComponent<Image>();
             if (itemImage != null)
             {
-                itemImage.sprite = item.Sprite;  // Встановлюємо спрайт з даних предмета
+                itemImage.sprite = item.Sprite;  // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             }
             else
             {
-                Debug.LogWarning("UI-елемент не містить об'єкт ItemImage або компонент Image.");
+                Debug.LogWarning("UI-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ'пїЅпїЅпїЅ ItemImage пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ Image.");
             }
 
-            // Налаштовуємо розмір елемента відповідно до розміру предмета
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             RectTransform itemRect = newItemUI.GetComponent<RectTransform>();
             float itemDisplayWidth = itemRect.sizeDelta.x * item.Size;
             itemRect.sizeDelta = new Vector2(itemDisplayWidth, itemRect.sizeDelta.y);
 
-            // Налаштовуємо дію кнопки, яка визначається в похідному класі
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
             Button actionButton = newItemUI.GetComponentInChildren<Button>();
             actionButton.onClick.AddListener(() => OnItemAction(item));
 
-            itemUIElements.Add(newItemUI);  // Додаємо елемент до списку
+            // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ tooltip пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ GameObject пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+            // пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ Button пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ tooltip
+            ItemUIHandler tooltipHandler = newItemUI.AddComponent<ItemUIHandler>();
+            tooltipHandler.Initialize(item);
+
+            // пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ Button, пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ tooltip
+            if (actionButton != null)
+            {
+                ItemUIHandler buttonTooltipHandler = actionButton.gameObject.AddComponent<ItemUIHandler>();
+                buttonTooltipHandler.Initialize(item);
+            }
+
+            itemUIElements.Add(newItemUI);  // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
             totalUsedCapacity += item.Size;
         }
 
-        // Додаємо порожні слоти, якщо є залишкова ємність у рюкзаку
+        // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         int emptySlotsCount = Mathf.Max(0, GetBackpackSize() - totalUsedCapacity);
         for (int i = 0; i < emptySlotsCount; i++)
         {
             GameObject emptySlotUI = Instantiate(emptySlotPrefab, scrollController.content);
-            itemUIElements.Add(emptySlotUI);  // Додаємо порожній слот до списку
+            itemUIElements.Add(emptySlotUI);  // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         }
 
-        // Ініціалізуємо прокрутку канваса після оновлення рюкзака
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         scrollController.Initialize();
     }
 
-    // Абстрактний метод для отримання предметів
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
     protected abstract List<Item> GetItems();
 
-    // Абстрактний метод для отримання розміру рюкзака
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
     protected abstract int GetBackpackSize();
 
-    // Абстрактний метод, який визначає дію кнопки
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
     protected abstract void OnItemAction(Item item);
 
     private void ClearInventoryUI()
     {
-        // Видаляємо всі старі елементи з контенту
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         foreach (var itemUI in itemUIElements)
         {
             Destroy(itemUI);
         }
-        itemUIElements.Clear();  // Очищаємо список
+        itemUIElements.Clear();  // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
     }
 }
